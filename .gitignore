@@ -1,0 +1,72 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# ===== .NET =====
+bin/
+obj/
+*.user
+*.suo
+
+# ===== Secrets / local config =====
+.env
+appsettings.Development.json
+
+# ===== Backup / temp / lock =====
+cloudflared.exe
+devtunnel.exe
+.devtunnel_id.txt
+Publish_MonsterASP/
+SmartEcommerce_MonsterASP_Deploy.zip
+MonsterASP_FullDatabase.sql
+*.backup
+*.bak
+*.bak_*
+*.before_*
+*_before_*
+*.locked_*
+~$*
+*.tmp
+*.temp
+Thumbs.db
+.DS_Store
+
+# ===== Large binaries (không commit; lưu ngoài và truy vết bằng SHA-256) =====
+Database/Backup/*.bak
+AI_Backend/results_backup_2026-11-07/post_repro/db/*.bak
+evidence/**/*.png
+SmartEcommerce/wwwroot/lib/
+
+# ===== Báo cáo tiến độ, luận văn & script tiện ích cá nhân (chỉ giữ local, không đẩy lên GitHub) =====
+Tuan1_2026-11-07/
+Tuan2_2026-11-10/
+Tuan3_2026-11-15/
+Tuan4_2026-11-22/
+Tuan5_2026-11-29/
+Chuong1_2026-11-06/
+evidence/
+docs/
+BaoCao_HienTrangDuLieu_*
+Ke_hoach_5_tuan_DACN.docx
+DATASET.md
+*.sha256
+*_export.html
+deploy_online_url.bat
+push_len_github.bat
+mo_link_microsoft_devtunnel.bat
+start_devtunnel.ps1
+
+# ===== Backup & script thử nghiệm nội bộ AI_Backend (chỉ giữ local) =====
+AI_Backend/backup_*/
+AI_Backend/results_backup_*/
+AI_Backend/results/
+AI_Backend/FINAL_HOLDOUT_README.md
+AI_Backend/analyze_week2.py
+AI_Backend/run_*.py
+AI_Backend/test_*.py

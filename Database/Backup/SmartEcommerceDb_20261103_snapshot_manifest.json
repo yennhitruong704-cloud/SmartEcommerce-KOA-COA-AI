@@ -1,0 +1,110 @@
+{
+  "snapshot_name": "SmartEcommerceDb_Snapshot_20261103",
+  "snapshot_date": "2026-11-03",
+  "source_project": "E:\\Ứng dụng kết hợp Kepler và Coati",
+  "source_database": "SmartEcommerceDb",
+  "backup": {
+    "path": "E:\\Ứng dụng kết hợp Kepler và Coati\\Database\\Backup\\SmartEcommerceDb_20261103_snapshot.bak",
+    "file_size_bytes": 1671168,
+    "sha256": "8B73F3ABAF86D7F4FDF85E8CEDC1A866583E3B49CB2FE6D60B77AA4461CCAC8C",
+    "backup_start": "2026-11-03T14:43:41",
+    "backup_finish": "2026-11-03T14:43:41",
+    "backup_type": "Full",
+    "copy_only": true,
+    "compressed": true,
+    "server": "LAPTOP-Q1ECF0V7",
+    "database_version": 957,
+    "backup_set_guid": "D64E4DE3-A72B-44B9-99B6-AE47ED1DE44A"
+  },
+  "restored_database": {
+    "name": "SmartEcommerceDb_Snapshot_20261103",
+    "state": "ONLINE",
+    "read_only": true,
+    "data_file": "C:\\Program Files\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\DATA\\SmartEcommerceDb_Snapshot_20261103.mdf",
+    "log_file": "C:\\Program Files\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\DATA\\SmartEcommerceDb_Snapshot_20261103_log.ldf",
+    "data_size_mb": 72.0,
+    "log_size_mb": 72.0
+  },
+  "verification": {
+    "verified_on": "2026-11-03",
+    "method": "RESTORE VERIFYONLY + table counts + CHECKSUM_AGG(BINARY_CHECKSUM(*))",
+    "all_tables_match_source": true,
+    "tables": {
+      "Users": {
+        "rows": 50,
+        "checksum": -834965963
+      },
+      "Products": {
+        "rows": 100,
+        "checksum": -80405120
+      },
+      "Categories": {
+        "rows": 10,
+        "checksum": -1726136952
+      },
+      "Orders": {
+        "rows": 384,
+        "checksum": 1992729180
+      },
+      "OrderDetails": {
+        "rows": 765,
+        "checksum": -1418953006
+      },
+      "UserInteractions": {
+        "rows": 7775,
+        "checksum": -311251336
+      },
+      "Ratings": {
+        "rows": 464,
+        "checksum": -198817304
+      },
+      "Carts": {
+        "rows": 47,
+        "checksum": 1749360343
+      },
+      "CartItems": {
+        "rows": 45,
+        "checksum": 2116210341
+      },
+      "RecommendationEvents": {
+        "rows": 4,
+        "checksum": 1074151126
+      }
+    },
+    "customer_interaction_types": {
+      "1_View": 5266,
+      "2_Cart": 1317,
+      "3_Purchase": 726,
+      "4_Rating": 464
+    },
+    "distinct_products_per_customer": {
+      "users": 47,
+      "min": 45,
+      "max": 57,
+      "avg": 51.96
+    },
+    "date_ranges": {
+      "user_interactions": {
+        "min": "2025-10-09T11:31:26.2845081",
+        "max": "2026-10-08T12:30:04.0028469"
+      },
+      "ratings": {
+        "min": "2025-10-14T07:01:26.3307181",
+        "max": "2026-09-30T20:31:26.5519103"
+      }
+    }
+  },
+  "usage": {
+    "default_db_name": "SmartEcommerceDb",
+    "snapshot_db_name": "SmartEcommerceDb_Snapshot_20261103",
+    "how_to_run_against_snapshot": "Set environment variable DB_NAME=SmartEcommerceDb_Snapshot_20261103 before starting the Python process.",
+    "code_change_required": false
+  },
+  "notes": [
+    "DB gốc SmartEcommerceDb không bị thay đổi trong quá trình backup/restore/verify.",
+    "Snapshot DB được đặt READ_ONLY để tránh sửa dữ liệu huấn luyện.",
+    "AnalyticsService.track_event() sẽ không ghi được RecommendationEvents trên snapshot READ_ONLY; lỗi được bắt bởi try/except. Dùng DB gốc nếu cần demo có ghi analytics.",
+    "Backup E: ngày 02/11/2026 không dùng cho cấu hình final vì tên file và đường dẫn trong msdb không khớp.",
+    "Manifest này chỉ có giá trị khi SHA256 của file backup khớp và các count/checksum ở trên khớp sau khi restore."
+  ]
+}
