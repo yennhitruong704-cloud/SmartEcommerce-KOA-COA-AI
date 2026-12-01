@@ -1,0 +1,110 @@
+@using SmartEcommerce.Helpers
+@model SmartEcommerce.Models.Cart
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+    decimal total = Model?.CartItems?.Sum(ci => ci.Quantity * (ci.Product != null ? ci.Product.Price : 0)) ?? 0;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="section-heading">
+        <i class="fa-solid fa-cart-shopping text-primary me-2"></i>Giỏ hàng của bạn
+    </h2>
+    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary rounded-pill px-3 py-1.5 small fw-semibold">
+        <i class="fa-solid fa-arrow-left me-1"></i>Tiếp tục mua sắm
+    </a>
+</div>
+
+@if (Model == null || Model.CartItems == null || !Model.CartItems.Any())
+{
+    <div class="text-center py-5 product-card-clean">
+        <i class="fa-solid fa-cart-flatbed fa-3x text-muted mb-3"></i>
+        <h5 class="fw-bold">Giỏ hàng của bạn đang trống</h5>
+        <p class="text-muted small">Hãy khám phá các sản phẩm công nghệ và thêm vào giỏ hàng nhé.</p>
+        <div>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-primary rounded-pill px-4 py-2 fw-bold">
+                Khám phá sản phẩm ngay
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="table-responsive product-card-clean">
+                <table class="table table-custom align-middle m-0">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 240px;">Sản phẩm</th>
+                            <th>Đơn giá</th>
+                            <th style="width: 130px;">Số lượng</th>
+                            <th>Thành tiền</th>
+                            <th class="text-center">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.CartItems)
+                        {
+                            var prod = item.Product;
+                            if (prod != null)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@ProductHelper.GetProductImageUrl(prod)" style="width: 60px; height: 60px; object-fit: contain;" class="rounded-2 border p-1 bg-white" alt="@prod.Name" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1526738549149-8e07eca6c147?w=600&auto=format&fit=crop&q=80'">
+                                            <div>
+                                                <a asp-controller="Product" asp-action="Details" asp-route-id="@prod.ProductId" class="fw-semibold text-dark d-block text-truncate" style="max-width: 220px;" title="@prod.Name">
+                                                    @prod.Name
+                                                </a>
+                                                <span class="text-muted small">@(prod.Category?.Name ?? "Công nghệ")</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="fw-semibold">@prod.Price.ToString("N0")₫</td>
+                                    <td>
+                                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post">
+                                            <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="@prod.Stock" class="form-control form-control-sm text-center rounded-2" style="width: 70px;" onchange="this.form.submit()" />
+                                        </form>
+                                    </td>
+                                    <td class="fw-bold text-danger">@((item.Quantity * prod.Price).ToString("N0"))₫</td>
+                                    <td class="text-center">
+                                        <form asp-controller="Cart" asp-action="RemoveItem" method="post">
+                                            <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                            <button type="submit" class="btn btn-sm text-danger border-0" title="Xóa">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="product-card-clean p-4 h-auto">
+                <h5 class="fw-bold mb-3 pb-2 border-bottom">Tóm tắt đơn hàng</h5>
+                <div class="d-flex justify-content-between mb-2 text-secondary">
+                    <span>Tạm tính:</span>
+                    <span class="fw-semibold text-dark">@total.ToString("N0")₫</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 text-secondary">
+                    <span>Phí vận chuyển:</span>
+                    <span class="text-success fw-semibold">Miễn phí</span>
+                </div>
+                <hr class="my-3" />
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-bold">Tổng thanh toán:</span>
+                    <span class="product-price-highlight m-0" style="font-size: 1.4rem;">@total.ToString("N0")₫</span>
+                </div>
+
+                <a asp-controller="Order" asp-action="Checkout" class="btn btn-primary btn-lg rounded-3 w-100 fw-bold">
+                    Tiến hành đặt hàng
+                </a>
+            </div>
+        </div>
+    </div>
+}

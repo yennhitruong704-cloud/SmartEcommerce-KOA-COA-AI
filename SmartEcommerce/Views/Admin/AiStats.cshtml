@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "AI Recommendation & Metaheuristic Optimization Dashboard";
+    string jsonResult = TempData["OptimizationResultJson"] as string ?? "";
+}
+
+<h3 class="fw-bold mb-4"><i class="fa-solid fa-brain text-info me-2"></i>Bảng tối ưu hóa tham số AI (KOA & COA Optimization)</h3>
+
+<!-- Event Counts -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card bg-dark border-secondary rounded-4 p-3 text-center">
+            <h6 class="text-muted"><i class="fa-solid fa-eye me-1"></i>Xem sản phẩm (View)</h6>
+            <h3 class="fw-bold text-white mb-0">@ViewBag.ViewCount</h3>
+            <small class="text-secondary">Trọng số mặc định: w_view = 1.0</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-dark border-primary rounded-4 p-3 text-center">
+            <h6 class="text-primary"><i class="fa-solid fa-cart-plus me-1"></i>Thêm giỏ hàng (Cart)</h6>
+            <h3 class="fw-bold text-primary mb-0">@ViewBag.CartCount</h3>
+            <small class="text-secondary">Trọng số mặc định: w_cart = 3.0</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-dark border-success rounded-4 p-3 text-center">
+            <h6 class="text-success"><i class="fa-solid fa-bag-shopping me-1"></i>Mua hàng (Purchase)</h6>
+            <h3 class="fw-bold text-success mb-0">@ViewBag.PurchaseCount</h3>
+            <small class="text-secondary">Trọng số mặc định: w_purchase = 5.0</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-dark border-warning rounded-4 p-3 text-center">
+            <h6 class="text-warning"><i class="fa-solid fa-star me-1"></i>Đánh giá (Rating)</h6>
+            <h3 class="fw-bold text-warning mb-0">@ViewBag.RatingCount</h3>
+            <small class="text-secondary">Trọng số mặc định: w_rating = 1.0</small>
+        </div>
+    </div>
+</div>
+
+<!-- Trigger Optimization Form -->
+<div class="card bg-dark border-info rounded-4 p-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold mb-1 text-info"><i class="fa-solid fa-rocket me-2"></i>Chạy thử nghiệm So sánh KOA vs COA</h4>
+            <p class="text-muted mb-0">Thuật toán Kepler (KOA) & Coati (COA) sẽ tự động tìm kiếm bộ trọng số [w_view, w_cart, w_purchase, w_rating, K, threshold] tối ưu nhất.</p>
+        </div>
+    </div>
+
+    <form asp-controller="Admin" asp-action="RunOptimization" method="post" class="row align-items-end g-3">
+        <div class="col-md-4">
+            <label class="form-label text-muted">Số lượng cá thể nghiệm (Agents)</label>
+            <input type="number" name="numAgents" value="10" min="5" max="30" class="form-control bg-secondary text-white border-0 rounded-3" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label text-muted">Số vòng lặp (Iterations)</label>
+            <input type="number" name="iterations" value="10" min="5" max="50" class="form-control bg-secondary text-white border-0 rounded-3" />
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-info btn-lg rounded-pill w-100 fw-bold">
+                <i class="fa-solid fa-play me-2"></i>Bắt đầu tối ưu hóa
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Results display if available -->
+@if (!string.IsNullOrEmpty(jsonResult))
+{
+    <div class="card bg-dark border-success rounded-4 p-4 mb-4">
+        <h4 class="fw-bold text-success mb-3"><i class="fa-solid fa-trophy me-2"></i>Kết quả Thực nghiệm Thuật toán</h4>
+        <pre class="bg-black text-warning p-3 rounded-3 font-monospace" style="max-height: 400px; overflow-y: auto;">@jsonResult</pre>
+    </div>
+}

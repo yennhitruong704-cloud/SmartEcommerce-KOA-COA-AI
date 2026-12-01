@@ -1,0 +1,152 @@
+@model SmartEcommerce.Models.Product
+@{
+    ViewData["Title"] = "Thêm thiết bị mới (Kèm Xem trước giao diện)";
+    var categories = ViewBag.Categories as List<SmartEcommerce.Models.Category> ?? new List<SmartEcommerce.Models.Category>();
+}
+
+<div class="row g-4 my-3">
+    <!-- Cột trái (7/12): Form nhập thông tin thiết bị -->
+    <div class="col-lg-7">
+        <div class="product-card-clean p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <h4 class="font-display fw-bold m-0">
+                    <i class="fa-solid fa-plus-circle text-primary me-2"></i>Thêm thiết bị mới
+                </h4>
+                <a asp-controller="Admin" asp-action="Products" class="studio-auth-outline small">
+                    <i class="fa-solid fa-arrow-left me-1"></i>Danh sách sản phẩm
+                </a>
+            </div>
+
+            <form asp-controller="Admin" asp-action="CreateProduct" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-secondary">Tên thiết bị <span class="text-danger">*</span></label>
+                    <input asp-for="Name" id="inpProdName" class="form-control rounded-3"
+                           placeholder="VD: Laptop ASUS Zenbook 14 OLED..." required
+                           oninput="updateProductPreview()" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Danh mục <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryId" id="inpProdCat" class="form-select rounded-3" required
+                                onchange="updateProductPreview()">
+                            <option value="">-- Chọn danh mục --</option>
+                            @foreach (var c in categories)
+                            {
+                                <option value="@c.CategoryId" data-name="@c.Name">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                        <input asp-for="Price" id="inpProdPrice" type="number" step="1000" class="form-control rounded-3"
+                               placeholder="VD: 28990000" required
+                               oninput="updateProductPreview()" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Số lượng tồn kho <span class="text-danger">*</span></label>
+                        <input asp-for="Stock" id="inpProdStock" type="number" min="0" class="form-control rounded-3"
+                               value="50" required oninput="updateProductPreview()" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">URL Hình ảnh (Image URL)</label>
+                        <input asp-for="ImageUrl" id="inpProdImg" class="form-control rounded-3"
+                               placeholder="Dán link ảnh hoặc để trống tự khớp"
+                               oninput="updateProductPreview()" />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small text-secondary">Mô tả chi tiết</label>
+                    <textarea asp-for="Description" id="inpProdDesc" class="form-control rounded-3" rows="3"
+                              placeholder="Nhập cấu hình chi tiết, tính năng nổi bật..."
+                              oninput="updateProductPreview()"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-bold">
+                    <i class="fa-solid fa-circle-check me-2"></i>Apply &amp; Lưu Sản Phẩm Lên Cửa Hàng
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cột phải (5/12): Khung Xem Trước Giao Diện Thẻ Sản Phẩm Trước Khi Apply -->
+    <div class="col-lg-5">
+        <div class="product-card-clean p-4 sticky-top" style="top: 90px;">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <h6 class="font-display fw-bold m-0">
+                    <i class="fa-solid fa-eye text-primary me-1"></i>Xem trước giao diện trước khi Apply
+                </h6>
+                <span class="badge bg-dark text-white font-mono-num">LIVE PREVIEW</span>
+            </div>
+
+            <div class="mx-auto" style="max-width: 280px;">
+                <div class="studio-product-card">
+                    <div>
+                        <div class="product-card-img-link">
+                            <span class="studio-rank-tag">PREVIEW</span>
+                            <span id="prevCatTag" class="studio-cat-tag">Công nghệ</span>
+                            <img id="prevImg"
+                                 src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&auto=format&fit=crop&q=80"
+                                 class="product-card-img" alt="Preview">
+                        </div>
+
+                        <div id="prevName" class="product-card-name">
+                            Tên sản phẩm sẽ hiển thị tại đây
+                        </div>
+
+                        <div class="ai-explain-tag">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span id="prevDesc">Sản phẩm nổi bật được đánh giá cao</span>
+                        </div>
+                    </div>
+
+                    <div class="studio-card-footer">
+                        <div>
+                            <div id="prevPrice" class="product-card-price">0₫</div>
+                            <div class="small" style="font-size:11.5px; color:#85837D;">
+                                <span style="color:#D97706; font-weight:700;">★ 5.0</span> • Kho: <span id="prevStock">50</span>
+                            </div>
+                        </div>
+                        <span class="studio-add-btn">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Mẫu</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="small text-muted text-center mt-3 mb-0">
+                Thẻ bên trên mô phỏng chính xác 100% giao diện hiển thị với khách hàng trên Trang chủ sau khi bạn bấm <strong>Apply</strong>.
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateProductPreview() {
+            const name = document.getElementById('inpProdName').value.trim();
+            const price = parseFloat(document.getElementById('inpProdPrice').value) || 0;
+            const stock = document.getElementById('inpProdStock').value || '0';
+            const img = document.getElementById('inpProdImg').value.trim();
+            const desc = document.getElementById('inpProdDesc').value.trim();
+            const catSelect = document.getElementById('inpProdCat');
+            const catText = catSelect.options[catSelect.selectedIndex]?.text || 'Công nghệ';
+
+            document.getElementById('prevName').textContent = name || 'Tên sản phẩm sẽ hiển thị tại đây';
+            document.getElementById('prevPrice').textContent = price.toLocaleString('vi-VN') + '₫';
+            document.getElementById('prevStock').textContent = stock;
+            document.getElementById('prevCatTag').textContent = catSelect.value ? catText : 'Công nghệ';
+            document.getElementById('prevDesc').textContent = desc || ('Gợi ý vì bạn vừa quan tâm ' + (catSelect.value ? catText : 'thiết bị này'));
+
+            if (img.startsWith('http://') || img.startsWith('https://')) {
+                document.getElementById('prevImg').src = img;
+            }
+        }
+    </script>
+}

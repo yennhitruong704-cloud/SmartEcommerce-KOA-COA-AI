@@ -1,0 +1,306 @@
+@using SmartEcommerce.Helpers
+@model SmartEcommerce.Models.Order
+@{
+    ViewData["Title"] = $"Theo dõi đơn hàng #{Model.OrderId}";
+    string status = Model.Status ?? "Confirmed";
+
+    // Tách địa chỉ giao hàng gốc và ghi chú Lý do hủy / Lý do hoàn hàng (nếu có)
+    string rawAddress = Model.ShippingAddress ?? "";
+    string cleanAddress = rawAddress;
+    string cancelOrReturnReason = "";
+
+    int reasonIdx = rawAddress.IndexOf("| [Lý do", StringComparison.OrdinalIgnoreCase);
+    if (reasonIdx >= 0)
+    {
+        cleanAddress = rawAddress.Substring(0, reasonIdx).Trim();
+        cancelOrReturnReason = rawAddress.Substring(reasonIdx + 2).Trim().Trim('[', ']');
+    }
+
+    int currentStep = status switch
+    {
+        "Pending" or "Awaiting Transfer" => 1,
+        "Confirmed" => 2,
+        "Shipping" => 3,
+        "Completed" => 4,
+        _ => 0 // Cancelled hoặc Returned
+    };
+}
+
+<style>
+    .tracking-stepper {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 20px 0 24px;
+    }
+    .tracking-step {
+        background: #F6F5F0;
+        border: 1px solid #E4E2DA;
+        border-radius: 12px;
+        padding: 14px 12px;
+        text-align: center;
+        position: relative;
+    }
+    .tracking-step.done {
+        background: #E9F3EE;
+        border-color: #0F5338;
+        color: #0F5338;
+    }
+    .tracking-step.current {
+        background: #0F5338;
+        border-color: #0F5338;
+        color: #FFFFFF;
+        box-shadow: 0 6px 16px rgba(15, 83, 56, 0.18);
+    }
+    .tracking-step-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        margin-bottom: 6px;
+        background: rgba(0,0,0,0.06);
+    }
+    .tracking-step.done .tracking-step-icon {
+        background: #0F5338;
+        color: #FFFFFF;
+    }
+    .tracking-step.current .tracking-step-icon {
+        background: rgba(255,255,255,0.2);
+        color: #FFFFFF;
+    }
+    .tracking-step-title {
+        font-size: 13px;
+        font-weight: 700;
+        display: block;
+    }
+    .tracking-step-sub {
+        font-size: 11px;
+        opacity: 0.78;
+    }
+    @@media (max-width: 767.98px) {
+        .tracking-stepper {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+<div class="row justify-content-center my-4">
+    <div class="col-lg-10">
+        <!-- Header -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+            <div>
+                <h2 class="font-display fw-bold m-0" style="font-size: 22px;">
+                    <i class="fa-solid fa-truck-fast text-primary me-2"></i>Theo dõi &amp; Chi tiết đơn hàng #@Model.OrderId
+                </h2>
+                <span class="small text-muted">Đặt lúc @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+            <div class="d-flex gap-2">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Orders" class="studio-auth-outline">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Quản lý đơn hàng (Admin)
+                    </a>
+                }
+                <a asp-controller="Order" asp-action="Index" class="studio-auth-outline">
+                    <i class="fa-solid fa-list me-1"></i>Lịch sử đơn hàng
+                </a>
+            </div>
+        </div>
+
+        <div class="product-card-clean p-4 mb-4">
+            <!-- 1. THANH TIẾN TRÌNH THEO DÕI ĐƠN HÀNG (ORDER TRACKING TIMELINE) -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between pb-3 border-bottom gap-2">
+                <div>
+                    <span class="text-muted small d-block">Trạng thái vận đơn hiện tại</span>
+                    @if (status == "Cancelled")
+                    {
+                        <span class="badge bg-danger px-3 py-1.5 rounded-pill fs-6 mt-1">
+                            <i class="fa-solid fa-ban me-1"></i>Đã hủy đơn hàng (Cancelled)
+                        </span>
+                    }
+                    else if (status == "Returned")
+                    {
+                        <span class="badge bg-warning text-dark px-3 py-1.5 rounded-pill fs-6 mt-1">
+                            <i class="fa-solid fa-rotate-left me-1"></i>Đã hoàn trả hàng (Returned)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge px-3 py-1.5 rounded-pill fs-6 mt-1" style="background:#0F5338; color:#FFF;">
+                            <i class="fa-solid fa-circle-check me-1"></i>@status
+                        </span>
+                    }
+                </div>
+                <div class="text-end">
+                    <span class="text-muted small d-block">Tổng giá trị đơn hàng</span>
+                    <strong class="font-display fs-4" style="color:#D95D39;">@Model.TotalAmount.ToString("N0")₫</strong>
+                </div>
+            </div>
+
+            @if (status != "Cancelled" && status != "Returned")
+            {
+                <div class="tracking-stepper">
+                    <div class="tracking-step @(currentStep > 1 ? "done" : (currentStep == 1 ? "current" : ""))">
+                        <div class="tracking-step-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                        <span class="tracking-step-title">1. Đã tiếp nhận</span>
+                        <span class="tracking-step-sub">@Model.OrderDate.ToString("dd/MM HH:mm")</span>
+                    </div>
+                    <div class="tracking-step @(currentStep > 2 ? "done" : (currentStep == 2 ? "current" : ""))">
+                        <div class="tracking-step-icon"><i class="fa-solid fa-box-archive"></i></div>
+                        <span class="tracking-step-title">2. Đã xác nhận &amp; Đóng gói</span>
+                        <span class="tracking-step-sub">Kho SmartTech Studio</span>
+                    </div>
+                    <div class="tracking-step @(currentStep > 3 ? "done" : (currentStep == 3 ? "current" : ""))">
+                        <div class="tracking-step-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                        <span class="tracking-step-title">3. Đang giao hàng</span>
+                        <span class="tracking-step-sub">Đơn vị vận chuyển</span>
+                    </div>
+                    <div class="tracking-step @(currentStep == 4 ? "current" : "")">
+                        <div class="tracking-step-icon"><i class="fa-solid fa-house-circle-check"></i></div>
+                        <span class="tracking-step-title">4. Giao thành công</span>
+                        <span class="tracking-step-sub">Bảo hành &amp; Đổi trả 30 ngày</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert @(status == "Cancelled" ? "alert-danger" : "alert-warning") rounded-3 my-3">
+                    <div class="fw-bold mb-1">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        @(status == "Cancelled" ? "Thông tin hủy đơn hàng:" : "Thông tin hoàn trả đơn hàng:")
+                    </div>
+                    <div class="small">
+                        @(string.IsNullOrEmpty(cancelOrReturnReason) ? "Đơn hàng đã được hủy/hoàn trả và hoàn lại số lượng tồn kho." : cancelOrReturnReason)
+                    </div>
+                </div>
+            }
+
+            <!-- 2. THÔNG TIN GIAO HÀNG -->
+            <div class="p-3 rounded-3 mb-4" style="background:#F6F5F0; border:1px solid #E4E2DA;">
+                <h6 class="fw-bold mb-1"><i class="fa-solid fa-location-dot text-primary me-2"></i>Thông tin &amp; Địa chỉ nhận hàng:</h6>
+                <p class="text-secondary mb-0 small">@cleanAddress</p>
+            </div>
+
+            <!-- 3. DANH SÁCH SẢN PHẨM TRONG ĐƠN -->
+            <h6 class="fw-bold mb-3">Danh sách thiết bị đã đặt (@Model.OrderDetails.Count sản phẩm)</h6>
+            <div class="table-responsive rounded-3 border mb-4">
+                <table class="table table-custom align-middle m-0">
+                    <thead>
+                        <tr>
+                            <th>Thiết bị</th>
+                            <th>Đơn giá</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderDetails)
+                        {
+                            var p = item.Product;
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@ProductHelper.GetProductImageUrl(p)" style="width: 52px; height: 52px; object-fit: cover;" class="rounded-2 border bg-white" alt="@(p?.Name)">
+                                        <div>
+                                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId" class="fw-bold text-dark d-block">
+                                                @(p?.Name ?? "Thiết bị công nghệ")
+                                            </a>
+                                            <small class="text-muted">Mã SP: #@item.ProductId</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@item.UnitPrice.ToString("N0")₫</td>
+                                <td class="text-center fw-bold">x@(item.Quantity)</td>
+                                <td class="text-end fw-bold" style="color:#D95D39;">@((item.Quantity * item.UnitPrice).ToString("N0"))₫</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 4. KHU VỰC HỦY ĐƠN HÀNG (KÈM 6 LÝ DO HỦY) & HOÀN HÀNG (KÈM 6 LÝ DO HOÀN HÀNG) -->
+            @if (status != "Cancelled" && status != "Returned")
+            {
+                <div class="row g-3 pt-2 border-top">
+                    <!-- A. Hủy đơn hàng (Khi đơn chưa giao xong: Pending, Awaiting Transfer, Confirmed) -->
+                    @if (status == "Pending" || status == "Awaiting Transfer" || status == "Confirmed" || User.IsInRole("Admin"))
+                    {
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 border h-100" style="background:#FFF8F6; border-color:#F5D0C5 !important;">
+                                <h6 class="fw-bold text-danger mb-2">
+                                    <i class="fa-solid fa-ban me-1"></i>Yêu cầu Hủy đơn hàng
+                                </h6>
+                                <p class="small text-muted mb-2">
+                                    Áp dụng cho đơn hàng chưa xuất kho giao thành công. Tồn kho sẽ được hoàn lại tự động.
+                                </p>
+                                <form asp-controller="Order" asp-action="CancelOrder" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@Model.OrderId" />
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-bold">Chọn lý do hủy đơn <span class="text-danger">*</span></label>
+                                        <select name="cancelReason" class="form-select form-select-sm rounded-2" required
+                                                onchange="document.getElementById('otherCancelBox').classList.toggle('d-none', this.value !== 'Other')">
+                                            <option value="Muốn thay đổi địa chỉ hoặc số điện thoại nhận hàng">1. Muốn thay đổi địa chỉ hoặc số điện thoại nhận hàng</option>
+                                            <option value="Muốn thay đổi sản phẩm khác hoặc thay đổi số lượng">2. Muốn thay đổi sản phẩm khác hoặc thay đổi số lượng</option>
+                                            <option value="Tìm thấy giá rẻ hơn ở nơi khác">3. Tìm thấy giá rẻ hơn ở nơi khác</option>
+                                            <option value="Đổi ý, không còn nhu cầu mua nữa">4. Đổi ý, không còn nhu cầu mua nữa</option>
+                                            <option value="Thủ tục thanh toán chuyển khoản bất tiện">5. Thủ tục thanh toán chuyển khoản bất tiện</option>
+                                            <option value="Other">6. Lý do khác (Nhập chi tiết bên dưới)</option>
+                                        </select>
+                                    </div>
+                                    <div id="otherCancelBox" class="mb-2 d-none">
+                                        <input type="text" name="otherReason" class="form-control form-control-sm rounded-2" placeholder="Nhập lý do hủy đơn của bạn..." />
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-danger rounded-2 fw-bold w-100 py-1.5"
+                                            onclick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng #@Model.OrderId không?');">
+                                        <i class="fa-solid fa-xmark me-1"></i>Xác nhận Hủy đơn hàng
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- B. Hoàn hàng / Trả hàng (Khi đơn đang giao hoặc đã hoàn tất: Shipping, Completed) -->
+                    @if (status == "Shipping" || status == "Completed" || User.IsInRole("Admin"))
+                    {
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 border h-100" style="background:#FFFBEB; border-color:#FDE68A !important;">
+                                <h6 class="fw-bold" style="color:#B45309;">
+                                    <i class="fa-solid fa-rotate-left me-1"></i>Yêu cầu Hoàn hàng / Đổi trả (30 ngày)
+                                </h6>
+                                <p class="small text-muted mb-2">
+                                    Hỗ trợ hoàn trả miễn phí trong 30 ngày nếu sản phẩm lỗi kỹ thuật, hư hỏng vận chuyển hoặc sai mô tả.
+                                </p>
+                                <form asp-controller="Order" asp-action="ReturnOrder" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@Model.OrderId" />
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-bold">Chọn lý do hoàn hàng <span class="text-danger">*</span></label>
+                                        <select name="returnReason" class="form-select form-select-sm rounded-2" required>
+                                            <option value="Sản phẩm bị lỗi kỹ thuật / Không hoạt động">1. Sản phẩm bị lỗi kỹ thuật / Không hoạt động</option>
+                                            <option value="Sản phẩm bị bể vỡ, trầy xước do vận chuyển">2. Sản phẩm bị bể vỡ, trầy xước do vận chuyển</option>
+                                            <option value="Giao sai mẫu mã, màu sắc hoặc thiếu phụ kiện">3. Giao sai mẫu mã, màu sắc hoặc thiếu phụ kiện</option>
+                                            <option value="Sản phẩm không giống với mô tả trên website">4. Sản phẩm không giống với mô tả trên website</option>
+                                            <option value="Hộp sản phẩm đã bị bóc seal trước khi nhận">5. Hộp sản phẩm đã bị bóc seal trước khi nhận</option>
+                                            <option value="Yêu cầu đổi trả theo chính sách 30 ngày">6. Yêu cầu đổi trả theo chính sách 30 ngày</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-2">
+                                        <input type="text" name="returnNote" class="form-control form-control-sm rounded-2" placeholder="Ghi chú thêm tình trạng sản phẩm (tùy chọn)..." />
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-warning text-dark rounded-2 fw-bold w-100 py-1.5"
+                                            onclick="return confirm('Xác nhận gửi yêu cầu hoàn trả hàng cho đơn #@Model.OrderId?');">
+                                        <i class="fa-solid fa-box-open me-1"></i>Gửi yêu cầu Hoàn hàng
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,92 @@
+@model IEnumerable<SmartEcommerce.Models.Order>
+@{
+    ViewData["Title"] = "Theo dõi đơn hàng của tôi";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+    <div>
+        <h2 class="font-display fw-bold m-0" style="font-size: 22px;">
+            <i class="fa-solid fa-boxes-stacked text-primary me-2"></i>Theo dõi lịch sử đơn hàng
+        </h2>
+        <span class="small text-muted">Xem tiến trình vận chuyển, hủy đơn hoặc yêu cầu hoàn trả trong 30 ngày</span>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="studio-auth-outline">
+        <i class="fa-solid fa-store me-1"></i>Tiếp tục khám phá
+    </a>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="text-center py-5 product-card-clean">
+        <i class="fa-solid fa-box-open fa-3x text-muted mb-3"></i>
+        <h5 class="fw-bold">Bạn chưa có đơn hàng nào</h5>
+        <p class="text-muted small">Hãy khám phá cửa hàng và tạo đơn hàng đầu tiên của bạn.</p>
+        <div>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-primary rounded-pill px-4 py-2 fw-bold">
+                Khám phá thiết bị ngay
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-responsive product-card-clean p-0 overflow-hidden">
+        <table class="table table-custom align-middle m-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">Mã đơn</th>
+                    <th>Ngày đặt</th>
+                    <th>Thông tin giao hàng &amp; Lý do hủy/hoàn</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center pe-3">Theo dõi / Hủy / Hoàn</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    var st = order.Status ?? "Confirmed";
+                    string badgeStyle = st switch
+                    {
+                        "Cancelled" => "background:#FEE2E2; color:#B91C1C; border:1px solid #FCA5A5;",
+                        "Returned" => "background:#FEF3C7; color:#B45309; border:1px solid #FDE68A;",
+                        "Shipping" => "background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD;",
+                        _ => "background:#E9F3EE; color:#0F5338; border:1px solid #A7F3D0;"
+                    };
+                    string statusVi = st switch
+                    {
+                        "Pending" => "Chờ xử lý",
+                        "Awaiting Transfer" => "Chờ chuyển khoản",
+                        "Confirmed" => "Đã xác nhận",
+                        "Shipping" => "Đang giao hàng",
+                        "Completed" => "Giao thành công",
+                        "Cancelled" => "Đã hủy đơn",
+                        "Returned" => "Đã hoàn hàng",
+                        _ => st
+                    };
+
+                    <tr>
+                        <td class="ps-3 fw-bold text-primary font-mono-num">#@order.OrderId</td>
+                        <td class="small">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-secondary small" style="max-width: 340px;">
+                            @order.ShippingAddress
+                        </td>
+                        <td class="fw-bold font-display" style="color:#D95D39;">@order.TotalAmount.ToString("N0")₫</td>
+                        <td>
+                            <span class="badge px-2.5 py-1 rounded-pill" style="@badgeStyle">
+                                @statusVi
+                            </span>
+                        </td>
+                        <td class="text-center pe-3">
+                            <a asp-controller="Order" asp-action="Details" asp-route-id="@order.OrderId"
+                               class="studio-add-btn text-decoration-none">
+                                <i class="fa-solid fa-location-arrow"></i>
+                                <span>Theo dõi &amp; Xử lý</span>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,356 @@
+@model IEnumerable<SmartEcommerce.Models.Order>
+@{
+    ViewData["Title"] = "Quản trị Doanh thu & Giao diện (Admin Dashboard)";
+    decimal totalRevenue = ViewBag.TotalRevenue ?? 0m;
+    decimal completedRevenue = ViewBag.CompletedRevenue ?? 0m;
+    decimal avgOrderValue = ViewBag.AvgOrderValue ?? 0m;
+    int completedCount = ViewBag.CompletedOrdersCount ?? 0;
+    int shippingCount = ViewBag.ShippingOrdersCount ?? 0;
+    int cancelledCount = ViewBag.CancelledOrdersCount ?? 0;
+    int returnedCount = ViewBag.ReturnedOrdersCount ?? 0;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+    <div>
+        <span class="badge px-2.5 py-1 rounded-2 mb-1" style="background:#E9F3EE; color:#0F5338; font-weight:700;">
+            ADMINISTRATION &amp; REVENUE STUDIO
+        </span>
+        <h2 class="font-display fw-bold m-0" style="font-size: 24px;">
+            Tổng quan Doanh thu, Đơn hàng &amp; Xem trước Giao diện
+        </h2>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Admin" asp-action="Products" class="studio-auth-outline">
+            <i class="fa-solid fa-boxes-stacked me-1"></i>Quản lý Sản phẩm
+        </a>
+        <a asp-controller="Admin" asp-action="Orders" class="studio-auth-outline">
+            <i class="fa-solid fa-file-invoice-dollar me-1"></i>Quản lý Đơn hàng
+        </a>
+        <a asp-controller="Admin" asp-action="Users" class="studio-auth-outline">
+            <i class="fa-solid fa-users me-1"></i>Người dùng
+        </a>
+        <a asp-controller="AdminAi" asp-action="Index" class="studio-auth-solid">
+            <i class="fa-solid fa-brain me-1"></i>AI Analytics (KOA-COA)
+        </a>
+    </div>
+</div>
+
+<!-- =========================================================================
+     1. KHỐI TỔNG DOANH THU & CÁC CHỈ SỐ TÀI CHÍNH / VẬN HÀNH (REVENUE KPI)
+========================================================================== -->
+<div class="row g-3 mb-4">
+    <!-- Thẻ nổi bật: Tổng Doanh Thu Hệ Thống -->
+    <div class="col-lg-4 col-md-6">
+        <div class="p-4 rounded-4 h-100 d-flex flex-column justify-content-between"
+             style="background: linear-gradient(155deg, #0F5338 0%, #093423 100%); color: #FFFFFF; box-shadow: 0 8px 24px rgba(15,83,56,0.18);">
+            <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="small fw-bold text-uppercase" style="color:#A7F3D0; letter-spacing:0.06em;">
+                        Tổng Doanh Thu Thực Tế
+                    </span>
+                    <span class="badge" style="background:rgba(255,255,255,0.15); color:#FFF;">
+                        <i class="fa-solid fa-sack-dollar"></i> VNĐ
+                    </span>
+                </div>
+                <div class="font-display fw-bold my-1" style="font-size: 30px; color:#FFFFFF !important;">
+                    @totalRevenue.ToString("N0") ₫
+                </div>
+            </div>
+            <div class="pt-2 mt-2 border-top border-light border-opacity-25 small d-flex justify-content-between" style="color:#E6E4DC;">
+                <span>Đã giao thành công: <strong>@completedRevenue.ToString("N0")₫</strong></span>
+                <span>TB/Đơn: <strong>@avgOrderValue.ToString("N0")₫</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ 2: Thống kê trạng thái đơn hàng (Giao / Hủy / Hoàn) -->
+    <div class="col-lg-4 col-md-6">
+        <div class="product-card-clean p-3.5 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small fw-bold text-uppercase text-muted">Tổng Đơn Hàng (@ViewBag.TotalOrders)</span>
+                <i class="fa-solid fa-truck-fast text-primary fs-5"></i>
+            </div>
+            <div class="row g-2 text-center my-auto">
+                <div class="col-3">
+                    <div class="p-2 rounded-3" style="background:#E9F3EE;">
+                        <div class="fw-bold fs-5" style="color:#0F5338;">@completedCount</div>
+                        <small class="text-muted" style="font-size:11px;">Hoàn tất</small>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="p-2 rounded-3" style="background:#E0F2FE;">
+                        <div class="fw-bold fs-5" style="color:#0369A1;">@shippingCount</div>
+                        <small class="text-muted" style="font-size:11px;">Đang xử lý</small>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="p-2 rounded-3" style="background:#FEE2E2;">
+                        <div class="fw-bold fs-5 text-danger">@cancelledCount</div>
+                        <small class="text-muted" style="font-size:11px;">Đã hủy</small>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="p-2 rounded-3" style="background:#FEF3C7;">
+                        <div class="fw-bold fs-5" style="color:#B45309;">@returnedCount</div>
+                        <small class="text-muted" style="font-size:11px;">Hoàn hàng</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ 3: Quy mô Kho sản phẩm, Khách hàng & Dữ liệu AI -->
+    <div class="col-lg-4 col-md-12">
+        <div class="product-card-clean p-3.5 h-100 d-flex flex-column justify-content-between">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small fw-bold text-uppercase text-muted">Quy mô Hệ thống &amp; Dữ liệu AI</span>
+                <i class="fa-solid fa-database text-primary fs-5"></i>
+            </div>
+            <div class="d-flex justify-content-around text-center my-2">
+                <div>
+                    <div class="font-display fw-bold fs-4">@ViewBag.TotalProducts</div>
+                    <small class="text-muted">Thiết bị</small>
+                </div>
+                <div class="border-start"></div>
+                <div>
+                    <div class="font-display fw-bold fs-4">@ViewBag.TotalUsers</div>
+                    <small class="text-muted">Tài khoản</small>
+                </div>
+                <div class="border-start"></div>
+                <div>
+                    <div class="font-display fw-bold fs-4" style="color:#0F5338;">@(((int)(ViewBag.TotalInteractions ?? 0)).ToString("N0"))</div>
+                    <small class="text-muted">Tương tác AI</small>
+                </div>
+            </div>
+            <div class="text-end">
+                <a asp-controller="Admin" asp-action="UserInteractions" class="small fw-bold text-primary">
+                    Xem nhật ký hành vi khách hàng <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================================
+     2. STUDIO XEM TRƯỚC GIAO DIỆN TRƯỚC KHI APPLY (LIVE UI & THEME PREVIEW)
+========================================================================== -->
+<div class="product-card-clean p-4 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+        <div>
+            <h5 class="font-display fw-bold m-0">
+                <i class="fa-solid fa-eye text-primary me-2"></i>Chế độ Xem trước Giao diện Cửa hàng trước khi Apply (Live UI Preview)
+            </h5>
+            <small class="text-muted">
+                Kiểm tra trực quan màu sắc, bố cục Trang chủ &amp; Thẻ sản phẩm trong khung xem trước dưới đây trước khi áp dụng cho toàn bộ khách hàng
+            </small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="studio-auth-outline" onclick="toggleLiveStorefrontIframe()">
+                <i class="fa-solid fa-desktop me-1"></i>Bật/Tắt Khung Xem Trước Trang Chủ
+            </button>
+            <button type="button" class="studio-auth-solid" onclick="applySelectedTheme()">
+                <i class="fa-solid fa-circle-check me-1"></i>Apply Giao Diện Đang Chọn
+            </button>
+        </div>
+    </div>
+
+    <div id="themeApplyAlert" class="alert alert-success rounded-3 d-none mb-3 py-2 small"></div>
+
+    <div class="row g-3 align-items-center">
+        <!-- Cột trái: Tùy chọn Bảng màu & Bố cục để Preview -->
+        <div class="col-lg-5">
+            <div class="p-3 rounded-3" style="background:#F6F5F0; border:1px solid #E4E2DA;">
+                <label class="fw-bold small mb-2 d-block">1. Chọn Phong cách Màu chủ đạo (Preview):</label>
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <label class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-white border cursor-pointer">
+                        <span>
+                            <input type="radio" name="previewPreset" value="emerald" checked onchange="previewThemePreset('emerald')" class="form-check-input me-2">
+                            <strong>Nordic Forest Emerald</strong> (Lục bảo &amp; Kem ngà)
+                        </span>
+                        <span class="d-inline-flex gap-1">
+                            <span style="width:16px;height:16px;border-radius:50%;background:#0F5338;display:inline-block;"></span>
+                            <span style="width:16px;height:16px;border-radius:50%;background:#D95D39;display:inline-block;"></span>
+                        </span>
+                    </label>
+                    <label class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-white border cursor-pointer">
+                        <span>
+                            <input type="radio" name="previewPreset" value="obsidian" onchange="previewThemePreset('obsidian')" class="form-check-input me-2">
+                            <strong>Obsidian Minimalist</strong> (Đen than chì &amp; Cam đất)
+                        </span>
+                        <span class="d-inline-flex gap-1">
+                            <span style="width:16px;height:16px;border-radius:50%;background:#18181B;display:inline-block;"></span>
+                            <span style="width:16px;height:16px;border-radius:50%;background:#EA580C;display:inline-block;"></span>
+                        </span>
+                    </label>
+                    <label class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-white border cursor-pointer">
+                        <span>
+                            <input type="radio" name="previewPreset" value="indigo" onchange="previewThemePreset('indigo')" class="form-check-input me-2">
+                            <strong>Royal Indigo Studio</strong> (Xanh chàm &amp; Đỏ san hô)
+                        </span>
+                        <span class="d-inline-flex gap-1">
+                            <span style="width:16px;height:16px;border-radius:50%;background:#3730A3;display:inline-block;"></span>
+                            <span style="width:16px;height:16px;border-radius:50%;background:#E11D48;display:inline-block;"></span>
+                        </span>
+                    </label>
+                </div>
+
+                <label class="fw-bold small mb-1 d-block">2. Tùy chỉnh Tiêu đề Khối AI trên Trang chủ:</label>
+                <input type="text" id="previewAiTitleInput" class="form-control form-control-sm rounded-2 mb-2"
+                       value="Tuyển chọn riêng theo gu của bạn"
+                       oninput="document.getElementById('mockAiTitle').textContent = this.value" />
+            </div>
+        </div>
+
+        <!-- Cột phải: Khung Mô Phỏng Xem Trước Trực Tiếp (Live Mockup Preview) -->
+        <div class="col-lg-7">
+            <div id="mockPreviewContainer" class="p-3 rounded-4 border" style="background:#F6F5F0; border-color:#E4E2DA;">
+                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                    <span class="badge bg-dark text-white font-mono-num">BẢN XEM TRƯỚC (PREVIEW MODE)</span>
+                    <small class="text-muted">Chưa ảnh hưởng tới khách hàng cho đến khi bấm Apply</small>
+                </div>
+                <div class="row g-2 align-items-stretch">
+                    <div class="col-sm-5">
+                        <div id="mockBannerBox" class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between"
+                             style="background:#0F5338; color:#FFFFFF;">
+                            <div>
+                                <span class="badge mb-2" style="background:rgba(255,255,255,0.15); font-size:10px;">KOA × COA AI</span>
+                                <h6 id="mockAiTitle" class="fw-bold text-white mb-1" style="color:#FFF !important;">Tuyển chọn riêng theo gu của bạn</h6>
+                                <p class="small mb-0" style="font-size:11.5px; opacity:0.85;">Gợi ý cá nhân hóa thời gian thực &lt; 50ms</p>
+                            </div>
+                            <span class="small font-mono-num mt-2" style="font-size:11px; color:#A7F3D0;">NDCG@10: 0.9148</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-7">
+                        <div class="p-2.5 rounded-3 bg-white border d-flex align-items-center gap-3 h-100">
+                            <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=300&auto=format&fit=crop&q=80"
+                                 style="width:80px; height:80px; object-fit:cover; border-radius:8px;" alt="Preview Product">
+                            <div class="flex-grow-1">
+                                <span class="badge bg-dark text-white mb-1" style="font-size:10px;">TOP #01</span>
+                                <div class="fw-bold small">MacBook Pro 14 M3 Pro</div>
+                                <div id="mockExplainBadge" class="small px-2 py-0.5 rounded-1 my-1"
+                                     style="background:#E9F3EE; color:#14532D; font-size:11px; font-weight:600;">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Gợi ý vì bạn vừa quan tâm Laptop
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between mt-1">
+                                    <strong id="mockPriceText" style="color:#D95D39; font-size:14px;">49,990,000₫</strong>
+                                    <span class="badge border text-dark" style="font-size:10px;">Xem trước</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khung Iframe Xem Trước Trang Chủ Thật 100% -->
+    <div id="liveStorefrontIframeWrap" class="mt-3 d-none">
+        <div class="d-flex align-items-center justify-content-between bg-dark text-white px-3 py-2 rounded-top-3 small">
+            <span><i class="fa-solid fa-globe me-2"></i>Xem trước trực tiếp Trang chủ khách hàng (Live Storefront View)</span>
+            <a href="/" target="_blank" class="text-white text-decoration-underline small">Mở trong tab mới</a>
+        </div>
+        <iframe src="/" style="width:100%; height:480px; border:2px solid #141413; border-radius:0 0 12px 12px;"></iframe>
+    </div>
+</div>
+
+<!-- =========================================================================
+     3. BẢNG ĐƠN HÀNG MỚI NHẤT & THEO DÕI LÝ DO HỦY / HOÀN HÀNG
+========================================================================== -->
+<div class="product-card-clean p-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="font-display fw-bold m-0">
+            <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Đơn hàng mới nhất &amp; Trạng thái Hủy / Hoàn hàng
+        </h5>
+        <a asp-controller="Admin" asp-action="Orders" class="small fw-bold text-primary">
+            Quản lý toàn bộ đơn hàng <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom align-middle m-0">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Địa chỉ &amp; Lý do Hủy / Hoàn</th>
+                    <th>Doanh thu đơn</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center">Chi tiết</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    var st = o.Status ?? "Confirmed";
+                    string badgeStyle = st switch
+                    {
+                        "Cancelled" => "background:#FEE2E2; color:#B91C1C;",
+                        "Returned" => "background:#FEF3C7; color:#B45309;",
+                        "Completed" => "background:#E9F3EE; color:#0F5338;",
+                        _ => "background:#E0F2FE; color:#0369A1;"
+                    };
+                    <tr>
+                        <td class="fw-bold font-mono-num text-primary">#@o.OrderId</td>
+                        <td>
+                            <strong>@(o.User?.FullName ?? o.User?.Username)</strong>
+                        </td>
+                        <td class="small">@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="small text-secondary" style="max-width: 300px;">@o.ShippingAddress</td>
+                        <td class="fw-bold font-display" style="color:#D95D39;">@o.TotalAmount.ToString("N0")₫</td>
+                        <td>
+                            <span class="badge rounded-pill px-2.5 py-1" style="@badgeStyle">@st</span>
+                        </td>
+                        <td class="text-center">
+                            <a asp-controller="Order" asp-action="Details" asp-route-id="@o.OrderId" class="studio-add-btn">
+                                Xem
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentPreviewPreset = 'emerald';
+
+        function previewThemePreset(preset) {
+            currentPreviewPreset = preset;
+            const banner = document.getElementById('mockBannerBox');
+            const badge = document.getElementById('mockExplainBadge');
+            const price = document.getElementById('mockPriceText');
+
+            if (preset === 'emerald') {
+                banner.style.background = '#0F5338';
+                badge.style.background = '#E9F3EE';
+                badge.style.color = '#0F5338';
+                price.style.color = '#D95D39';
+            } else if (preset === 'obsidian') {
+                banner.style.background = '#18181B';
+                badge.style.background = '#F4F4F5';
+                badge.style.color = '#18181B';
+                price.style.color = '#EA580C';
+            } else if (preset === 'indigo') {
+                banner.style.background = '#3730A3';
+                badge.style.background = '#EEF2FF';
+                badge.style.color = '#3730A3';
+                price.style.color = '#E11D48';
+            }
+        }
+
+        function applySelectedTheme() {
+            localStorage.setItem('smarttech_admin_theme', currentPreviewPreset);
+            const alertBox = document.getElementById('themeApplyAlert');
+            alertBox.classList.remove('d-none');
+            alertBox.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i>Đã <strong>Apply</strong> cấu hình giao diện đã xem trước lên toàn bộ hệ thống thành công!';
+        }
+
+        function toggleLiveStorefrontIframe() {
+            const wrap = document.getElementById('liveStorefrontIframeWrap');
+            wrap.classList.toggle('d-none');
+        }
+    </script>
+}

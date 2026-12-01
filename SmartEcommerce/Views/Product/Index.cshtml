@@ -1,0 +1,246 @@
+@using SmartEcommerce.Helpers
+@model IEnumerable<SmartEcommerce.Models.Product>
+@{
+    ViewData["Title"] = "Kho thiết bị công nghệ — SmartTech Studio";
+    var categories = ViewBag.Categories as List<SmartEcommerce.Models.Category> ?? new List<SmartEcommerce.Models.Category>();
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<section class="studio-catalog-layout my-3">
+    <aside class="studio-cat-dock">
+        <div class="studio-dock-header">
+            Tìm kiếm &amp; Lọc giá
+        </div>
+        <form asp-controller="Product" asp-action="Index" method="get" class="mb-3 px-1">
+            @if (ViewBag.CurrentCategoryId != null)
+            {
+                <input type="hidden" name="categoryId" value="@ViewBag.CurrentCategoryId" />
+            }
+            <div class="studio-search-box w-100 mb-2">
+                <input type="text" name="keyword" value="@ViewBag.Keyword" class="studio-search-input w-100" placeholder="Nhập tên thiết bị..." />
+                <button type="submit" class="studio-search-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+            <div class="row g-1 mb-2">
+                <div class="col-6">
+                    <input type="number" name="minPrice" value="@Context.Request.Query["minPrice"]" class="form-control form-control-sm rounded-2" placeholder="Giá từ (₫)" />
+                </div>
+                <div class="col-6">
+                    <input type="number" name="maxPrice" value="@Context.Request.Query["maxPrice"]" class="form-control form-control-sm rounded-2" placeholder="Đến (₫)" />
+                </div>
+            </div>
+            <button type="submit" class="techmart-btn-cart w-100 py-1.5">
+                <i class="fa-solid fa-filter"></i>
+                <span>Áp dụng bộ lọc</span>
+            </button>
+        </form>
+
+        <div class="studio-dock-header mt-2">
+            Danh mục thiết bị
+        </div>
+        <div class="studio-dock-list">
+            <a asp-controller="Product" asp-action="Index"
+               class="studio-dock-link @(ViewBag.CurrentCategoryId == null ? "active" : "")">
+                <div class="d-flex align-items-center">
+                    <span class="studio-dock-index">00</span>
+                    <span>Tất cả thiết bị</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="font-size:10px; opacity:0.6;"></i>
+            </a>
+
+            @{
+                int catNum = 1;
+            }
+            @foreach (var c in categories)
+            {
+                var isActive = ViewBag.CurrentCategoryId != null && (int)ViewBag.CurrentCategoryId == c.CategoryId;
+                <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@c.CategoryId"
+                   class="studio-dock-link @(isActive ? "active" : "")">
+                    <div class="d-flex align-items-center">
+                        <span class="studio-dock-index">@catNum.ToString("D2")</span>
+                        <span>@c.Name</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="font-size:10px; opacity:0.5;"></i>
+                </a>
+                catNum++;
+            }
+        </div>
+    </aside>
+
+    <div>
+        <div class="techmart-quickbar mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="small fw-bold text-muted">
+                    Hiển thị <strong id="catalogVisibleCount">@Model.Count()</strong> thiết bị @(ViewBag.Keyword != null ? $"cho \"{ViewBag.Keyword}\"" : "")
+                </span>
+                <button type="button" class="techmart-filter-chip active" onclick="filterCatalogGrid('all', this)">Tất cả</button>
+                <button type="button" class="techmart-filter-chip" onclick="filterCatalogGrid('under5m', this)">&lt; 5 triệu</button>
+                <button type="button" class="techmart-filter-chip" onclick="filterCatalogGrid('5to20m', this)">5 - 20 triệu</button>
+                <button type="button" class="techmart-filter-chip" onclick="filterCatalogGrid('over20m', this)">&gt; 20 triệu</button>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <select class="techmart-sort-select" onchange="sortCatalogGrid(this.value)">
+                    <option value="default">Sắp xếp: Mới nhất</option>
+                    <option value="price-asc">Giá: Thấp đến Cao</option>
+                    <option value="price-desc">Giá: Cao đến Thấp</option>
+                </select>
+                @if (ViewBag.CurrentCategoryId != null || !string.IsNullOrEmpty(ViewBag.Keyword as string) || !string.IsNullOrEmpty(Context.Request.Query["minPrice"]) || !string.IsNullOrEmpty(Context.Request.Query["maxPrice"]))
+                {
+                    <a asp-controller="Product" asp-action="Index" class="studio-auth-outline small">
+                        Đặt lại
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div id="catalogProductGrid" class="products-grid-clean">
+            @{
+                int catalogIdx = 0;
+            }
+            @foreach (var p in Model)
+            {
+                catalogIdx++;
+                var hasRatings = p.Ratings != null && p.Ratings.Any();
+                var reviewCount = hasRatings ? p.Ratings!.Count : 28;
+                var avgRating = hasRatings ? p.Ratings!.Average(r => (double)r.RatingValue) : 4.8;
+                var oldPrice = p.Price * 1.10m;
+
+                <div class="studio-product-card catalog-grid-item" data-price="@p.Price" data-order="@catalogIdx">
+                    <div>
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@p.ProductId" class="product-card-img-link">
+                            <span class="studio-discount-tag">-10%</span>
+                            <span class="studio-cat-tag">@(p.Category?.Name ?? "Tech")</span>
+                            <img src="@ProductHelper.GetProductImageUrl(p)"
+                                 class="product-card-img"
+                                 alt="@p.Name"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='@ProductHelper.GetCategoryUnsplashUrl(p.CategoryId, p.Name, p.ProductId)';">
+                        </a>
+
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@p.ProductId"
+                           class="product-card-name" title="@p.Name">
+                            @p.Name
+                        </a>
+
+                        <div class="techmart-meta-row">
+                            <span class="techmart-rating-pill">★ @avgRating.ToString("F1") <span class="text-muted fw-normal">(@reviewCount)</span></span>
+                            <span class="techmart-stock-pill">Kho: @p.Stock</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="techmart-price-row">
+                            <span class="product-card-price">@p.Price.ToString("N0")₫</span>
+                            <span class="techmart-old-price">@oldPrice.ToString("N0")₫</span>
+                        </div>
+
+                        <div class="techmart-cta-group">
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@p.ProductId"
+                                   class="techmart-btn-cart">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <span>Chỉnh sửa</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="flex-grow-1 d-flex">
+                                    <input type="hidden" name="productId" value="@p.ProductId" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="techmart-btn-cart">
+                                        <i class="fa-solid fa-cart-plus"></i>
+                                        <span>Thêm vào giỏ</span>
+                                    </button>
+                                </form>
+                            }
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@p.ProductId"
+                               class="techmart-btn-detail" title="Xem chi tiết">
+                                <i class="fa-regular fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="catalogEmptyState" class="text-center py-5 d-none">
+            <p class="text-muted mb-2">Không có thiết bị nào trên trang này thuộc khoảng giá bạn vừa chọn.</p>
+            <button type="button" class="studio-auth-outline" onclick="filterCatalogGrid('all', document.querySelector('.techmart-filter-chip'))">
+                Hiển thị lại tất cả
+            </button>
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center gap-1">
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link rounded-2 border"
+                               style="@(i == currentPage ? "background:#14532D; border-color:#14532D; color:#FFF;" : "color:#111827;")"
+                               asp-controller="Product" asp-action="Index"
+                               asp-route-page="@i"
+                               asp-route-categoryId="@ViewBag.CurrentCategoryId"
+                               asp-route-keyword="@ViewBag.Keyword"
+                               asp-route-minPrice="@Context.Request.Query["minPrice"]"
+                               asp-route-maxPrice="@Context.Request.Query["maxPrice"]">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function filterCatalogGrid(range, btn) {
+            document.querySelectorAll('.techmart-filter-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            let visibleCount = 0;
+            document.querySelectorAll('#catalogProductGrid .catalog-grid-item').forEach(card => {
+                const price = parseFloat(card.getAttribute('data-price')) || 0;
+                let show = true;
+                if (range === 'under5m') show = price < 5000000;
+                else if (range === '5to20m') show = price >= 5000000 && price <= 20000000;
+                else if (range === 'over20m') show = price > 20000000;
+
+                if (show) {
+                    card.style.removeProperty('display');
+                    card.classList.remove('home-filter-hidden');
+                    visibleCount++;
+                } else {
+                    card.style.setProperty('display', 'none', 'important');
+                    card.classList.add('home-filter-hidden');
+                }
+            });
+
+            const countEl = document.getElementById('catalogVisibleCount');
+            if (countEl) countEl.textContent = visibleCount;
+
+            const emptyEl = document.getElementById('catalogEmptyState');
+            if (emptyEl) emptyEl.classList.toggle('d-none', visibleCount > 0);
+        }
+
+        function sortCatalogGrid(mode) {
+            const grid = document.getElementById('catalogProductGrid');
+            const cards = Array.from(grid.querySelectorAll('.catalog-grid-item'));
+            cards.sort((a, b) => {
+                const pa = parseFloat(a.getAttribute('data-price')) || 0;
+                const pb = parseFloat(b.getAttribute('data-price')) || 0;
+                const oa = parseInt(a.getAttribute('data-order')) || 0;
+                const ob = parseInt(b.getAttribute('data-order')) || 0;
+                if (mode === 'price-asc') return pa - pb;
+                if (mode === 'price-desc') return pb - pa;
+                return oa - ob;
+            });
+            cards.forEach(c => grid.appendChild(c));
+        }
+    </script>
+}

@@ -1,0 +1,520 @@
+@using SmartEcommerce.Helpers
+@model SmartEcommerce.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+    var related = ViewBag.RelatedProducts as List<SmartEcommerce.Models.Product> ?? new List<SmartEcommerce.Models.Product>();
+    bool hasRatings = Model.Ratings != null && Model.Ratings.Any();
+    double avgRating = hasRatings ? Model.Ratings!.Average(r => r.RatingValue) : 4.9;
+    int ratingCount = hasRatings ? Model.Ratings!.Count : 28;
+    int soldCount = 115 + ((Model.ProductId * 23) % 320);
+    decimal originalPrice = Math.Round(Model.Price * 1.12m, 0);
+    int savePercent = 11;
+
+    string mainImageUrl = ProductHelper.GetProductImageUrl(Model);
+    string thumb2 = ProductHelper.GetCategoryUnsplashUrl(Model.CategoryId, Model.Name, Model.ProductId + 1);
+    string thumb3 = ProductHelper.GetCategoryUnsplashUrl(Model.CategoryId, Model.Name, Model.ProductId + 2);
+    string thumb4 = ProductHelper.GetCategoryUnsplashUrl(Model.CategoryId, Model.Name, Model.ProductId + 3);
+    var galleryImages = new List<string> { mainImageUrl, thumb2, thumb3, thumb4 };
+
+    Func<string, string> ResolveBrandName = (prodName) =>
+    {
+        var n = (prodName ?? "").ToLower();
+        if (n.Contains("iphone") || n.Contains("macbook") || n.Contains("ipad") || n.Contains("airpods") || n.Contains("apple") || n.Contains("magic")) return "Apple";
+        if (n.Contains("samsung") || n.Contains("galaxy")) return "Samsung";
+        if (n.Contains("asus") || n.Contains("rog") || n.Contains("zenbook") || n.Contains("tuf")) return "ASUS";
+        if (n.Contains("logitech")) return "Logitech";
+        if (n.Contains("anker")) return "Anker";
+        if (n.Contains("sony")) return "Sony";
+        if (n.Contains("ugreen")) return "Ugreen";
+        if (n.Contains("dell")) return "Dell";
+        if (n.Contains("keychron")) return "Keychron";
+        if (n.Contains("baseus")) return "Baseus";
+        if (n.Contains("jbl")) return "JBL";
+        if (n.Contains("Marshall".ToLower())) return "Marshall";
+        return "SmartTech Official";
+    };
+
+    string brandName = ResolveBrandName(Model.Name);
+    string categoryName = Model.Category?.Name ?? "Thiết bị công nghệ";
+
+    string[] versionOptions = (Model.CategoryId == 1 || Model.CategoryId == 2 || Model.CategoryId == 3)
+        ? new[] { "Bản Tiêu chuẩn (256GB)", "Bản Nâng cao (512GB)", "Bản Pro Studio (1TB)" }
+        : new[] { "Bản Quốc tế Chính hãng", "Combo Kèm Phụ kiện Bảo vệ" };
+
+    string[] colorOptions = new[] { "Đen Titan / Graphite", "Bạc Ánh Kim / Silver", "Xanh Rừng / Forest Green" };
+}
+
+<div class="techmart-detail-shell mb-4">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-5 col-md-6">
+            <div class="techmart-main-img-stage">
+                <span class="studio-discount-tag" style="top:14px; right:14px; font-size:12px; padding:4px 10px;">-@savePercent%</span>
+                <img id="mainProductPreviewImg"
+                     src="@mainImageUrl"
+                     class="techmart-main-img"
+                     alt="@Model.Name"
+                     onerror="this.onerror=null; this.src='@ProductHelper.GetCategoryUnsplashUrl(Model.CategoryId, Model.Name, Model.ProductId)';">
+            </div>
+
+            <div class="techmart-thumb-strip" id="productThumbStrip">
+                @for (int i = 0; i < galleryImages.Count; i++)
+                {
+                    var imgUrl = galleryImages[i];
+                    <button type="button"
+                            class="techmart-thumb-btn @(i == 0 ? "active" : "")"
+                            onclick="switchMainProductImage('@imgUrl', this)"
+                            title="Xem góc chụp @(i + 1)">
+                        <img src="@imgUrl"
+                             alt="@Model.Name góc @(i + 1)"
+                             onerror="this.onerror=null; this.src='@mainImageUrl';">
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-7 col-md-6">
+            <nav class="techmart-breadcrumb" aria-label="breadcrumb">
+                <a asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house me-1"></i>Trang chủ</a>
+                <span>/</span>
+                <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@Model.CategoryId">@categoryName</a>
+                <span>/</span>
+                <span class="text-dark fw-semibold">@Model.Name</span>
+            </nav>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="techmart-brand-badge">
+                    <i class="fa-solid fa-shield-halved text-primary"></i>
+                    Thương hiệu: @brandName
+                </span>
+                @if (Model.Stock > 0)
+                {
+                    <span class="techmart-stock-badge">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Còn hàng (@Model.Stock sản phẩm)
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-bold">
+                        <i class="fa-solid fa-circle-xmark me-1"></i>Tạm hết hàng
+                    </span>
+                }
+                <span class="badge rounded-pill px-2.5 py-1" style="background:#F0FDF4; color:#14532D; border:1px solid #BBF7D0; font-size:11.5px;">
+                    <i class="fa-solid fa-check me-1"></i>Chính hãng 100%
+                </span>
+            </div>
+
+            <h1 class="font-display fw-bold mb-2" style="font-size: 24px; line-height: 1.3;">
+                @Model.Name
+            </h1>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3 pb-2" style="border-bottom: 1px solid #F3F4F6; font-size: 13.5px;">
+                <div class="d-flex align-items-center gap-1">
+                    <span style="color:#D97706; font-weight:800; font-size:14.5px;">★ @avgRating.ToString("0.0")</span>
+                    <span class="text-muted">(@ratingCount đánh giá)</span>
+                </div>
+                <span class="text-muted">|</span>
+                <div class="text-secondary fw-semibold">
+                    Đã bán <strong class="text-dark">@soldCount</strong>
+                </div>
+                <span class="text-muted">|</span>
+                <div class="text-muted font-mono-num" style="font-size:12px;">
+                    SKU: ST-@Model.ProductId.ToString("D4")
+                </div>
+            </div>
+
+            <div class="techmart-price-box">
+                <span class="techmart-price-current">@Model.Price.ToString("N0")₫</span>
+                <span class="techmart-price-original">@originalPrice.ToString("N0")₫</span>
+                <span class="techmart-save-badge">Tiết kiệm @savePercent%</span>
+            </div>
+
+            <div class="techmart-variant-group">
+                <span class="techmart-variant-label">Phiên bản / Dung lượng:</span>
+                <div class="techmart-variant-list" data-variant-group="version">
+                    @for (int i = 0; i < versionOptions.Length; i++)
+                    {
+                        <button type="button"
+                                class="techmart-variant-option @(i == 0 ? "active" : "")"
+                                onclick="selectTechmartVariant(this)">
+                            <span>@versionOptions[i]</span>
+                            <span class="techmart-variant-tick"><i class="fa-solid fa-check"></i></span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="techmart-variant-group mb-4">
+                <span class="techmart-variant-label">Màu sắc tiêu chuẩn:</span>
+                <div class="techmart-variant-list" data-variant-group="color">
+                    @for (int i = 0; i < colorOptions.Length; i++)
+                    {
+                        <button type="button"
+                                class="techmart-variant-option @(i == 0 ? "active" : "")"
+                                onclick="selectTechmartVariant(this)">
+                            <span>@colorOptions[i]</span>
+                            <span class="techmart-variant-tick"><i class="fa-solid fa-check"></i></span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@Model.ProductId"
+                       class="btn-techmart-buy-now" style="max-width: 300px;">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Chỉnh sửa sản phẩm (Admin)</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Products"
+                       class="btn-techmart-outline-cart" style="max-width: 240px;">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span>Quản lý kho</span>
+                    </a>
+                </div>
+            }
+            else
+            {
+                <form id="productPurchaseForm" asp-controller="Cart" asp-action="AddToCart" method="post">
+                    <input type="hidden" name="productId" value="@Model.ProductId" />
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                        <span class="fw-bold text-secondary" style="font-size: 13.5px;">Số lượng:</span>
+                        <div class="techmart-qty-stepper">
+                            <button type="button" class="techmart-qty-btn" onclick="stepDetailQty(-1)" aria-label="Giảm số lượng">−</button>
+                            <input type="number"
+                                   id="detailQuantityInput"
+                                   name="quantity"
+                                   value="1"
+                                   min="1"
+                                   max="@Math.Max(1, Model.Stock)"
+                                   class="techmart-qty-input" />
+                            <button type="button" class="techmart-qty-btn" onclick="stepDetailQty(1)" aria-label="Tăng số lượng">+</button>
+                        </div>
+                        <span class="small text-muted">(@Model.Stock sản phẩm có sẵn)</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <button type="submit"
+                                class="btn-techmart-outline-cart"
+                                @(Model.Stock <= 0 ? "disabled" : "")>
+                            <i class="fa-solid fa-cart-plus"></i>
+                            <span>Thêm vào giỏ hàng</span>
+                        </button>
+
+                        <button type="button"
+                                class="btn-techmart-buy-now"
+                                onclick="buyNowDirectCheckout()"
+                                @(Model.Stock <= 0 ? "disabled" : "")>
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Mua ngay</span>
+                        </button>
+                    </div>
+                </form>
+            }
+
+            <div class="techmart-trust-grid">
+                <div class="techmart-trust-item">
+                    <i class="fa-solid fa-medal"></i>
+                    <span>Bảo hành chính hãng 100%</span>
+                </div>
+                <div class="techmart-trust-item">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span>Đổi trả miễn phí 30 ngày</span>
+                </div>
+                <div class="techmart-trust-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <span>Giao hàng nhanh toàn quốc</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="techmart-detail-shell h-100">
+            <h4 class="font-display fw-bold mb-3" style="font-size: 18.5px;">
+                <i class="fa-solid fa-file-lines text-primary me-2"></i>Mô tả chi tiết sản phẩm
+            </h4>
+            <p class="text-secondary mb-3" style="font-size: 14.5px; line-height: 1.75;">
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? $"Thiết bị {Model.Name} chính hãng thuộc dòng sản phẩm {categoryName} cao cấp, được tối ưu hiệu năng vượt trội, độ bền chuẩn công nghiệp và khả năng tương thích mượt mà với hệ sinh thái thiết bị thông minh."
+                    : Model.Description)
+            </p>
+            <div class="p-3 rounded-3" style="background-color:#FAF9F6; border:1px solid #E5E7EB; font-size:13.5px;">
+                <div class="fw-bold text-dark mb-2">
+                    <i class="fa-solid fa-circle-check text-primary me-1"></i>Thông tin nổi bật:
+                </div>
+                <ul class="mb-0 ps-3 text-secondary" style="line-height: 1.7;">
+                    <li>Sản phẩm nguyên seal chính hãng từ <strong>@brandName</strong>, đầy đủ phụ kiện theo hộp.</li>
+                    <li>Bảo hành chính hãng và hỗ trợ kiểm tra trước khi nhận hàng.</li>
+                    <li>Hỗ trợ đổi trả trong 30 ngày nếu phát sinh lỗi từ nhà sản xuất.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="techmart-detail-shell h-100">
+            <h4 class="font-display fw-bold mb-3" style="font-size: 18.5px;">
+                <i class="fa-solid fa-microchip text-primary me-2"></i>Bảng thông số kỹ thuật
+            </h4>
+            <table class="techmart-spec-table">
+                <tbody>
+                    <tr>
+                        <td class="techmart-spec-key">Thương hiệu</td>
+                        <td class="techmart-spec-val">@brandName</td>
+                    </tr>
+                    <tr>
+                        <td class="techmart-spec-key">Danh mục</td>
+                        <td class="techmart-spec-val">@categoryName</td>
+                    </tr>
+                    <tr>
+                        <td class="techmart-spec-key">Mã định danh (SKU)</td>
+                        <td class="techmart-spec-val font-mono-num">ST-@Model.ProductId.ToString("D4")</td>
+                    </tr>
+                    <tr>
+                        <td class="techmart-spec-key">Phiên bản phân phối</td>
+                        <td class="techmart-spec-val">Chính hãng VN/A • Fullbox</td>
+                    </tr>
+                    <tr>
+                        <td class="techmart-spec-key">Kết nối &amp; Tương thích</td>
+                        <td class="techmart-spec-val">Đa nền tảng (Windows / macOS / iOS / Android)</td>
+                    </tr>
+                    <tr>
+                        <td class="techmart-spec-key">Tình trạng kho</td>
+                        <td class="techmart-spec-val">Sẵn hàng (@Model.Stock sản phẩm)</td>
+                    </tr>
+                    <tr>
+                        <td class="techmart-spec-key">Chế độ bảo hành</td>
+                        <td class="techmart-spec-val">12 - 24 tháng chính hãng, 1 đổi 1 trong 30 ngày</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-5">
+        <div class="techmart-detail-shell h-100">
+            <h5 class="font-display fw-bold mb-3" style="font-size: 17.5px;">
+                <i class="fa-solid fa-star text-warning me-2"></i>Viết đánh giá của bạn
+            </h5>
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <form asp-controller="Product" asp-action="AddRating" method="post">
+                    <input type="hidden" name="productId" value="@Model.ProductId" />
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Chọn mức độ hài lòng:</label>
+                        <select name="ratingValue" class="form-select rounded-3">
+                            <option value="5">★★★★★ (5 sao - Tuyệt vời)</option>
+                            <option value="4">★★★★☆ (4 sao - Hài lòng)</option>
+                            <option value="3">★★★☆☆ (3 sao - Bình thường)</option>
+                            <option value="2">★★☆☆☆ (2 sao - Tạm được)</option>
+                            <option value="1">★☆☆☆☆ (1 sao - Không hài lòng)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Nhận xét chi tiết:</label>
+                        <textarea name="review" class="form-control rounded-3" rows="3" placeholder="Chia sẻ trải nghiệm sử dụng sản phẩm..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold py-2">
+                        Gửi đánh giá
+                    </button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Vui lòng <a asp-controller="Account" asp-action="Login" class="text-primary fw-bold">đăng nhập</a> để gửi đánh giá cho sản phẩm này.
+                </p>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="techmart-detail-shell h-100">
+            <h5 class="font-display fw-bold mb-3" style="font-size: 17.5px;">
+                <i class="fa-regular fa-comments text-primary me-2"></i>Nhận xét từ khách hàng (@(Model.Ratings?.Count ?? 0))
+            </h5>
+            @if (Model.Ratings != null && Model.Ratings.Any())
+            {
+                <div class="d-flex flex-column gap-3" style="max-height: 320px; overflow-y: auto;">
+                    @foreach (var r in Model.Ratings.OrderByDescending(r => r.CreatedAt))
+                    {
+                        <div class="border-bottom pb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>@(r.User?.FullName ?? r.User?.Username ?? "Khách hàng")</strong>
+                                <small class="text-muted">@r.CreatedAt.ToString("dd/MM/yyyy")</small>
+                            </div>
+                            <div class="techmart-star-score mb-1" style="font-size:13px;">
+                                <span>★ @r.RatingValue.0</span>
+                            </div>
+                            <p class="text-secondary mb-0 small">@ProductHelper.FormatCleanReview(r.Review, r.RatingValue, r.RatingId)</p>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">Chưa có nhận xét nào. Hãy là người đầu tiên đánh giá sản phẩm này!</p>
+            }
+        </div>
+    </div>
+</div>
+
+@if (related.Any())
+{
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <h3 class="font-display fw-bold m-0" style="font-size: 20px;">
+                Sản phẩm tương tự / Gợi ý cùng gu AI
+            </h3>
+            <span class="small text-muted">Các thiết bị cùng phân khúc @(Model.Category?.Name ?? "công nghệ") được KOA • COA đề xuất</span>
+        </div>
+        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@Model.CategoryId" class="studio-auth-outline">
+            <span>Xem thêm</span>
+            <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        @{
+            int relIdx = 0;
+        }
+        @foreach (var p in related)
+        {
+            relIdx++;
+            var relHasRatings = p.Ratings != null && p.Ratings.Any();
+            var relAvgRating = relHasRatings ? p.Ratings!.Average(r => (double)r.RatingValue) : 4.9;
+            var relSoldCount = 90 + ((p.ProductId * 19) % 210);
+            var relOldPrice = p.Price * 1.11m;
+            var relImg = ProductHelper.GetProductImageUrl(p);
+            bool relIsNew = (relIdx % 2 == 0);
+
+            <div class="col-lg-3 col-md-4 col-6 d-flex">
+                <div class="studio-product-card w-100 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@p.ProductId" class="product-card-img-link">
+                            @if (relIsNew)
+                            {
+                                <span class="studio-new-tag">MỚI</span>
+                            }
+                            else
+                            {
+                                <span class="studio-discount-tag">-10%</span>
+                            }
+                            <img src="@relImg"
+                                 class="product-card-img"
+                                 alt="@p.Name"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='@ProductHelper.GetCategoryUnsplashUrl(p.CategoryId, p.Name, p.ProductId)';">
+                        </a>
+
+                        <span class="card-cat-inline">@(p.Category?.Name ?? categoryName)</span>
+
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@p.ProductId"
+                           class="product-card-name" title="@p.Name">
+                            @p.Name
+                        </a>
+
+                        <div class="techmart-price-row">
+                            <span class="product-card-price">@p.Price.ToString("N0")₫</span>
+                            <span class="techmart-old-price">@relOldPrice.ToString("N0")₫</span>
+                        </div>
+
+                        <div class="techmart-rating-sold-row">
+                            <span class="techmart-star-score">★ @relAvgRating.ToString("0.0")</span>
+                            <span>| Đã bán @relSoldCount</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@p.ProductId"
+                               class="btn-techmart-full-cart">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>Chỉnh sửa sản phẩm</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="m-0">
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn-techmart-full-cart">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                    <span>Thêm vào giỏ</span>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function switchMainProductImage(imgUrl, thumbBtn) {
+            const mainImg = document.getElementById('mainProductPreviewImg');
+            if (mainImg && imgUrl) {
+                mainImg.src = imgUrl;
+            }
+            document.querySelectorAll('#productThumbStrip .techmart-thumb-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (thumbBtn) {
+                thumbBtn.classList.add('active');
+            }
+        }
+
+        function selectTechmartVariant(optionBtn) {
+            const parentList = optionBtn.closest('.techmart-variant-list');
+            if (parentList) {
+                parentList.querySelectorAll('.techmart-variant-option').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+            }
+            optionBtn.classList.add('active');
+        }
+
+        function stepDetailQty(delta) {
+            const input = document.getElementById('detailQuantityInput');
+            if (!input) return;
+            const min = parseInt(input.getAttribute('min')) || 1;
+            const max = parseInt(input.getAttribute('max')) || 99;
+            let current = parseInt(input.value) || 1;
+            current = Math.min(max, Math.max(min, current + delta));
+            input.value = current;
+        }
+
+        async function buyNowDirectCheckout() {
+            const form = document.getElementById('productPurchaseForm');
+            if (!form) return;
+
+            try {
+                const formData = new FormData(form);
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+
+                if (response.redirected && response.url.toLowerCase().includes('/account/login')) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                window.location.href = '/Order/Checkout';
+            } catch (e) {
+                form.submit();
+            }
+        }
+    </script>
+}

@@ -1,0 +1,1365 @@
+:root {
+    --primary-forest:       #14532D;
+    --primary-forest-hover: #166534;
+    --primary-forest-soft:  #F0FDF4;
+    --primary-forest-border:#BBF7D0;
+    --bg-canvas:            #FAF9F6;
+    --bg-surface:           #FFFFFF;
+    --bg-thumb:             #F4F4F0;
+    --text-ink:             #111827;
+    --text-slate:           #4B5563;
+    --text-muted:           #6B7280;
+    --price-accent:         #C2410C;
+    --discount-red:         #DC2626;
+    --star-amber:           #D97706;
+    --border-subtle:        #E5E7EB;
+    --radius-card:          15px;
+    --radius-bento:         16px;
+    --shadow-soft:          0 2px 10px rgba(17, 24, 39, 0.04);
+    --shadow-elevated:      0 12px 28px rgba(20, 83, 45, 0.09);
+}
+
+html, body {
+    background-color: var(--bg-canvas) !important;
+    color: var(--text-ink) !important;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important;
+    color: var(--text-ink) !important;
+    letter-spacing: -0.02em;
+}
+
+.font-mono-num {
+    font-family: 'JetBrains Mono', 'Plus Jakarta Sans', monospace !important;
+}
+
+a, a:hover, a:focus, a:active {
+    text-decoration: none !important;
+}
+
+.text-primary {
+    color: var(--primary-forest) !important;
+}
+
+.btn-primary {
+    background-color: var(--primary-forest) !important;
+    border-color: var(--primary-forest) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-forest-hover) !important;
+    border-color: var(--primary-forest-hover) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-outline-primary {
+    color: var(--primary-forest) !important;
+    border-color: var(--primary-forest) !important;
+    font-weight: 600 !important;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-forest) !important;
+    border-color: var(--primary-forest) !important;
+    color: #FFFFFF !important;
+}
+
+.studio-topbar {
+    background-color: #0F291A !important;
+    color: #E5E7EB !important;
+    font-size: 12.5px !important;
+    padding: 7px 0 !important;
+}
+
+.studio-topbar strong {
+    color: #86EFAC !important;
+}
+
+.studio-header-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: rgba(250, 249, 246, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 10px 0;
+    margin-bottom: 22px;
+}
+
+.studio-navbar-capsule {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 14px !important;
+    padding: 9px 18px !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+.studio-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: var(--primary-forest);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15.5px;
+    position: relative;
+}
+
+.studio-brand-mark::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #F59E0B;
+}
+
+.studio-brand-name {
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    color: var(--text-ink) !important;
+    line-height: 1.05 !important;
+}
+
+.studio-brand-tag {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    color: var(--primary-forest) !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+}
+
+.studio-nav-link {
+    color: var(--text-slate) !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    padding: 7px 14px !important;
+    border-radius: 10px !important;
+    transition: all 0.18s ease !important;
+}
+
+.studio-nav-link:hover,
+.studio-nav-link.active {
+    color: var(--primary-forest) !important;
+    background-color: var(--primary-forest-soft) !important;
+}
+
+.studio-search-box {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: 11px;
+    padding: 4px 5px 4px 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.studio-search-box:focus-within {
+    background-color: #FFFFFF;
+    border-color: var(--primary-forest);
+    box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.1);
+}
+
+.studio-search-input {
+    border: none !important;
+    background: transparent !important;
+    color: var(--text-ink) !important;
+    font-size: 13.5px !important;
+    width: 230px !important;
+    outline: none !important;
+    box-shadow: none !important;
+    padding: 4px 0 !important;
+}
+
+.studio-search-btn {
+    background-color: var(--primary-forest) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 8px !important;
+    width: 32px !important;
+    height: 32px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 12.5px !important;
+    transition: background-color 0.18s ease !important;
+}
+
+.studio-search-btn:hover {
+    background-color: var(--primary-forest-hover) !important;
+}
+
+.studio-cart-btn {
+    background-color: var(--primary-forest) !important;
+    color: #FFFFFF !important;
+    border-radius: 11px !important;
+    padding: 8px 15px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    transition: background-color 0.18s ease, transform 0.18s ease !important;
+}
+
+.studio-cart-btn:hover {
+    background-color: var(--primary-forest-hover) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+}
+
+.studio-auth-outline {
+    color: var(--text-ink) !important;
+    border: 1px solid var(--border-subtle) !important;
+    background-color: #FFFFFF !important;
+    border-radius: 11px !important;
+    padding: 7px 14px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    transition: all 0.18s ease !important;
+}
+
+.studio-auth-outline:hover {
+    border-color: var(--primary-forest) !important;
+    color: var(--primary-forest) !important;
+    background-color: var(--primary-forest-soft) !important;
+}
+
+.studio-auth-solid {
+    background-color: var(--primary-forest) !important;
+    color: #FFFFFF !important;
+    border-radius: 11px !important;
+    padding: 7px 15px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    transition: background-color 0.18s ease !important;
+}
+
+.studio-auth-solid:hover {
+    background-color: var(--primary-forest-hover) !important;
+    color: #FFFFFF !important;
+}
+
+.bento-ai-section {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-bento) !important;
+    padding: 20px !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+.bento-ai-manifesto {
+    background: linear-gradient(155deg, #14532D 0%, #0B331B 100%) !important;
+    color: #FAF9F6 !important;
+    border-radius: 14px !important;
+    padding: 24px 20px !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+.bento-ai-manifesto::before {
+    content: '';
+    position: absolute;
+    bottom: -36px;
+    right: -36px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 22px solid rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+}
+
+.bento-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #86EFAC !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 6px;
+    width: fit-content;
+    margin-bottom: 14px;
+}
+
+.bento-manifesto-title {
+    color: #FFFFFF !important;
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    line-height: 1.28 !important;
+    margin-bottom: 10px !important;
+}
+
+.bento-manifesto-desc {
+    color: rgba(250, 249, 246, 0.82) !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+    margin-bottom: 16px !important;
+}
+
+.bento-metric-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.bento-metric-pill {
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #F3F4F6 !important;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+}
+
+.brand-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.brand-pill-btn {
+    background-color: #FFFFFF !important;
+    color: #374151 !important;
+    border: 1px solid #D1D5DB !important;
+    border-radius: 999px !important;
+    padding: 6.5px 16px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}
+
+.brand-pill-btn:hover {
+    border-color: var(--primary-forest) !important;
+    color: var(--primary-forest) !important;
+    background-color: var(--primary-forest-soft) !important;
+}
+
+.brand-pill-btn.active {
+    background-color: #14532D !important;
+    border-color: #14532D !important;
+    color: #FFFFFF !important;
+}
+
+.techmart-quickbar {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+.techmart-filter-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 13px !important;
+    border-radius: 999px !important;
+    background-color: var(--bg-canvas) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-slate) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}
+
+.techmart-filter-chip:hover,
+.techmart-filter-chip.active {
+    background-color: var(--primary-forest) !important;
+    border-color: var(--primary-forest) !important;
+    color: #FFFFFF !important;
+}
+
+.techmart-sort-select {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid #D1D5DB !important;
+    color: var(--text-ink) !important;
+    border-radius: 10px !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    outline: none !important;
+}
+
+.studio-catalog-layout {
+    display: grid;
+    grid-template-columns: 245px 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.studio-cat-dock {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-bento) !important;
+    padding: 18px 14px !important;
+    box-shadow: var(--shadow-soft) !important;
+    position: sticky;
+    top: 88px;
+}
+
+.studio-dock-header {
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: var(--text-muted) !important;
+    padding: 0 10px 10px !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    margin-bottom: 10px !important;
+}
+
+.studio-dock-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.studio-dock-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8.5px 11px !important;
+    border-radius: 10px !important;
+    color: var(--text-slate) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.16s ease !important;
+}
+
+.studio-dock-index {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 11px !important;
+    color: var(--text-muted) !important;
+    margin-right: 9px !important;
+}
+
+.studio-dock-link:hover {
+    background-color: var(--primary-forest-soft) !important;
+    color: var(--primary-forest) !important;
+}
+
+.studio-dock-link.active {
+    background-color: var(--primary-forest) !important;
+    color: #FFFFFF !important;
+}
+
+.studio-dock-link.active .studio-dock-index,
+.studio-dock-link.active span,
+.studio-dock-link.active i {
+    color: #FFFFFF !important;
+}
+
+.products-grid-clean {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)) !important;
+    gap: 18px !important;
+}
+
+.product-card,
+.product-card-clean,
+.studio-product-card {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-card) !important;
+    padding: 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-shadow: var(--shadow-soft) !important;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+    height: 100% !important;
+    position: relative !important;
+}
+
+.product-card:hover,
+.product-card-clean:hover,
+.studio-product-card:hover {
+    transform: translateY(-4px) !important;
+    border-color: var(--primary-forest) !important;
+    box-shadow: var(--shadow-elevated) !important;
+}
+
+.product-card-img-link {
+    display: block !important;
+    width: 100% !important;
+    height: 186px !important;
+    border-radius: 11px !important;
+    margin-bottom: 10px !important;
+    overflow: hidden !important;
+    background-color: var(--bg-thumb) !important;
+    position: relative !important;
+    flex-shrink: 0 !important;
+}
+
+.product-card-img {
+    width: 100% !important;
+    height: 186px !important;
+    object-fit: cover !important;
+    border-radius: 11px !important;
+    transition: transform 0.35s ease !important;
+}
+
+.studio-product-card:hover .product-card-img,
+.product-card:hover .product-card-img {
+    transform: scale(1.04) !important;
+}
+
+.studio-rank-tag {
+    position: absolute !important;
+    top: 8px !important;
+    left: 8px !important;
+    background-color: #141413 !important;
+    color: #FFFFFF !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 3px 8px !important;
+    border-radius: 6px !important;
+    z-index: 2 !important;
+}
+
+.studio-discount-tag {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    background-color: var(--discount-red) !important;
+    color: #FFFFFF !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 3px 8px !important;
+    border-radius: 6px !important;
+    z-index: 2 !important;
+}
+
+.studio-new-tag {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    background-color: #DCFCE7 !important;
+    color: #14532D !important;
+    border: 1px solid #86EFAC !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    padding: 2.5px 8px !important;
+    border-radius: 6px !important;
+    z-index: 2 !important;
+}
+
+.studio-cat-tag {
+    position: absolute !important;
+    bottom: 8px !important;
+    left: 8px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(4px);
+    color: var(--text-ink) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    padding: 2.5px 8px !important;
+    border-radius: 6px !important;
+    z-index: 2 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+}
+
+.card-cat-inline {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-forest);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+}
+
+.product-card-name {
+    color: var(--text-ink) !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.38 !important;
+    height: 40px !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    margin-bottom: 7px !important;
+}
+
+.product-card-name:hover {
+    color: var(--primary-forest) !important;
+}
+
+.ai-explain-tag {
+    background-color: var(--primary-forest-soft) !important;
+    color: var(--primary-forest) !important;
+    border-left: 3px solid var(--primary-forest) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    padding: 4px 8px !important;
+    border-radius: 0 6px 6px 0 !important;
+    margin-bottom: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    height: 25px !important;
+}
+
+.ai-explain-tag i {
+    color: var(--primary-forest) !important;
+    font-size: 10.5px !important;
+    flex-shrink: 0 !important;
+}
+
+.techmart-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-bottom: 6px;
+}
+
+.product-card-price {
+    font-family: 'Space Grotesk', sans-serif !important;
+    color: var(--price-accent) !important;
+    font-size: 17.5px !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+    line-height: 1.1 !important;
+}
+
+.techmart-old-price {
+    color: #9CA3AF;
+    font-size: 12px;
+    text-decoration: line-through;
+    font-weight: 500;
+}
+
+.techmart-rating-sold-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 11px;
+}
+
+.techmart-star-score {
+    color: var(--star-amber);
+    font-weight: 700;
+}
+
+.btn-techmart-full-cart {
+    width: 100% !important;
+    background-color: #F0FDF4 !important;
+    border: 1.5px solid #14532D !important;
+    color: #14532D !important;
+    border-radius: 10px !important;
+    padding: 8.5px 14px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-techmart-full-cart:hover {
+    background-color: #14532D !important;
+    border-color: #14532D !important;
+    color: #FFFFFF !important;
+}
+
+.btn-techmart-full-cart:hover i,
+.btn-techmart-full-cart:hover span {
+    color: #FFFFFF !important;
+}
+
+.studio-card-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding-top: 10px !important;
+    margin-top: auto !important;
+    border-top: 1px dashed var(--border-subtle) !important;
+}
+
+.studio-add-btn {
+    background-color: #F0FDF4 !important;
+    color: #14532D !important;
+    border: 1px solid #14532D !important;
+    border-radius: 9px !important;
+    padding: 6px 12px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}
+
+.studio-add-btn:hover {
+    background-color: #14532D !important;
+    color: #FFFFFF !important;
+}
+
+.studio-add-btn:hover i,
+.studio-add-btn:hover span {
+    color: #FFFFFF !important;
+}
+
+.techmart-btn-cart,
+.btn-add-to-cart-clean,
+.btn-add-cart-full {
+    background-color: #F0FDF4 !important;
+    color: #14532D !important;
+    border: 1.5px solid #14532D !important;
+    border-radius: 10px !important;
+    padding: 8px 13px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}
+
+.techmart-btn-cart:hover,
+.btn-add-to-cart-clean:hover,
+.btn-add-cart-full:hover {
+    background-color: #14532D !important;
+    color: #FFFFFF !important;
+}
+
+.studio-footer {
+    background-color: #14532D !important;
+    color: #E5E7EB !important;
+    padding: 48px 0 26px !important;
+    margin-top: 52px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.studio-footer h6 {
+    color: #FFFFFF !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+}
+
+.studio-footer a {
+    color: #E5E7EB !important;
+    transition: color 0.18s ease, transform 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.studio-footer a:hover {
+    color: #86EFAC !important;
+}
+
+.studio-footer-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    color: #14532D;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15.5px;
+    position: relative;
+}
+
+.studio-footer-brand-mark::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #F59E0B;
+}
+
+.studio-footer-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(134, 239, 172, 0.35);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+}
+
+.studio-footer-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #4ADE80;
+    box-shadow: 0 0 8px #4ADE80;
+}
+
+.checkout-voucher-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #FAF9F6;
+    border: 1px solid #E5E7EB;
+    border-radius: 11px;
+    padding: 6px;
+}
+
+.checkout-voucher-input {
+    border: none !important;
+    background: transparent !important;
+    font-size: 13.5px !important;
+    color: #111827 !important;
+    padding: 6px 10px !important;
+    flex: 1;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.checkout-voucher-btn {
+    background-color: #14532D !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 7px 16px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: background-color 0.18s ease !important;
+    white-space: nowrap;
+}
+
+.checkout-voucher-btn:hover {
+    background-color: #166534 !important;
+}
+
+.auth-card {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-bento) !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+.table-custom {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-ink) !important;
+}
+
+.table-custom th {
+    background-color: #F3F4F6 !important;
+    color: var(--text-ink) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+.techmart-detail-shell {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 16px !important;
+    padding: 28px !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+.techmart-main-img-stage {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 16px !important;
+    padding: 20px !important;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.techmart-main-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    transition: transform 0.35s ease;
+}
+
+.techmart-main-img-stage:hover .techmart-main-img {
+    transform: scale(1.06);
+}
+
+.techmart-thumb-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.techmart-thumb-btn {
+    background-color: #FFFFFF;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 6px;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.18s ease;
+}
+
+.techmart-thumb-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.techmart-thumb-btn:hover {
+    border-color: #14532D;
+}
+
+.techmart-thumb-btn.active {
+    border: 2px solid #14532D;
+    background-color: #F0FDF4;
+    box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.08);
+}
+
+.techmart-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.techmart-breadcrumb a {
+    color: var(--text-slate) !important;
+    font-weight: 500;
+}
+
+.techmart-breadcrumb a:hover {
+    color: var(--primary-forest) !important;
+}
+
+.techmart-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background-color: #F3F4F6;
+    color: #111827;
+    border: 1px solid #E5E7EB;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 999px;
+}
+
+.techmart-stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background-color: #DCFCE7;
+    color: #14532D;
+    border: 1px solid #86EFAC;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 999px;
+}
+
+.techmart-price-box {
+    background-color: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.techmart-price-current {
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    color: #C2410C !important;
+    line-height: 1.1;
+}
+
+.techmart-price-original {
+    font-size: 15px;
+    color: #9CA3AF;
+    text-decoration: line-through;
+    font-weight: 500;
+}
+
+.techmart-save-badge {
+    background-color: #DC2626;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3.5px 10px;
+    border-radius: 6px;
+}
+
+.techmart-variant-group {
+    margin-bottom: 16px;
+}
+
+.techmart-variant-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.techmart-variant-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.techmart-variant-option {
+    position: relative;
+    background-color: #FFFFFF;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    user-select: none;
+}
+
+.techmart-variant-option:hover {
+    border-color: #14532D;
+}
+
+.techmart-variant-option.active {
+    border: 2px solid #14532D;
+    background-color: #F0FDF4;
+    color: #14532D;
+    font-weight: 700;
+}
+
+.techmart-variant-tick {
+    display: none;
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 16px;
+    height: 16px;
+    background-color: #14532D;
+    color: #FFFFFF;
+    border-radius: 0 8px 0 8px;
+    font-size: 9px;
+    align-items: center;
+    justify-content: center;
+}
+
+.techmart-variant-option.active .techmart-variant-tick {
+    display: inline-flex;
+}
+
+.techmart-qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    overflow: hidden;
+    height: 44px;
+}
+
+.techmart-qty-btn {
+    width: 38px;
+    height: 100%;
+    border: none;
+    background-color: #F9FAFB;
+    color: #111827;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.16s ease;
+}
+
+.techmart-qty-btn:hover {
+    background-color: #F0FDF4;
+    color: #14532D;
+}
+
+.techmart-qty-input {
+    width: 54px;
+    height: 100%;
+    border: none;
+    border-left: 1px solid #E5E7EB;
+    border-right: 1px solid #E5E7EB;
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #111827;
+    outline: none;
+    -moz-appearance: textfield;
+}
+
+.techmart-qty-input::-webkit-outer-spin-button,
+.techmart-qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.btn-techmart-outline-cart {
+    background-color: #FFFFFF !important;
+    border: 2px solid #14532D !important;
+    color: #14532D !important;
+    border-radius: 11px !important;
+    padding: 10px 20px !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+    flex: 1 1 200px;
+}
+
+.btn-techmart-outline-cart:hover {
+    background-color: #F0FDF4 !important;
+    color: #14532D !important;
+}
+
+.btn-techmart-buy-now {
+    background-color: #14532D !important;
+    border: 2px solid #14532D !important;
+    color: #FFFFFF !important;
+    border-radius: 11px !important;
+    padding: 10px 22px !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+    flex: 1 1 200px;
+}
+
+.btn-techmart-buy-now:hover {
+    background-color: #166534 !important;
+    border-color: #166534 !important;
+    color: #FFFFFF !important;
+}
+
+.techmart-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px dashed #E5E7EB;
+}
+
+.techmart-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background-color: #FAF9F6;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.techmart-trust-item i {
+    color: #14532D;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.techmart-spec-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 13.5px;
+}
+
+.techmart-spec-table tr:nth-child(odd) {
+    background-color: #FAF9F6;
+}
+
+.techmart-spec-table tr:nth-child(even) {
+    background-color: #FFFFFF;
+}
+
+.techmart-spec-table td {
+    padding: 11px 15px;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.techmart-spec-table tr:last-child td {
+    border-bottom: none;
+}
+
+.techmart-spec-key {
+    width: 38%;
+    font-weight: 700;
+    color: #4B5563;
+}
+
+.techmart-spec-val {
+    color: #111827;
+    font-weight: 500;
+}
+
+.home-filter-hidden {
+    display: none !important;
+}
+
+.section-heading {
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    color: var(--text-ink) !important;
+    margin: 0 !important;
+}
+
+.product-price-highlight {
+    font-family: 'Space Grotesk', sans-serif !important;
+    color: var(--price-accent) !important;
+    font-weight: 800 !important;
+}
+
+.brand-logo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: var(--primary-forest);
+    color: #FFFFFF;
+}
+
+.techmart-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.techmart-rating-pill {
+    color: var(--star-amber);
+    font-weight: 700;
+}
+
+.techmart-stock-pill {
+    color: var(--primary-forest);
+    background-color: var(--primary-forest-soft);
+    border: 1px solid var(--primary-forest-border);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.techmart-cta-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.techmart-cta-group .techmart-btn-cart {
+    flex: 1;
+}
+
+.techmart-btn-detail {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-subtle);
+    background-color: #FFFFFF;
+    color: var(--text-slate);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+}
+
+.techmart-btn-detail:hover {
+    border-color: var(--primary-forest);
+    color: var(--primary-forest);
+    background-color: var(--primary-forest-soft);
+}
+
+@media (max-width: 991.98px) {
+    .studio-catalog-layout {
+        grid-template-columns: 1fr;
+    }
+    .studio-cat-dock {
+        position: static;
+    }
+    .studio-dock-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .techmart-trust-grid {
+        grid-template-columns: 1fr;
+    }
+}

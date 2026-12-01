@@ -1,0 +1,68 @@
+@model SmartEcommerce.Models.User
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="row justify-content-center align-items-center my-4">
+    <div class="col-lg-6 col-md-8">
+        <div class="product-card-clean p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="brand-logo-badge mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.25rem;">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Tạo tài khoản mới</h3>
+                <p class="text-muted small mb-0">Trải nghiệm mua sắm công nghệ thông minh và tiện lợi</p>
+            </div>
+
+            <form asp-controller="Account" asp-action="Register" method="post">
+                <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Tên đăng nhập <span class="text-danger">*</span></label>
+                        <input asp-for="Username" class="form-control rounded-3" placeholder="nhap_username" required />
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Họ và tên <span class="text-danger">*</span></label>
+                        <input asp-for="FullName" class="form-control rounded-3" placeholder="Nguyễn Văn A" required />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="my-3">
+                    <label class="form-label fw-semibold small text-secondary">Địa chỉ Email <span class="text-danger">*</span></label>
+                    <input asp-for="Email" type="email" class="form-control rounded-3" placeholder="example@email.com" required />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Mật khẩu <span class="text-danger">*</span></label>
+                        <input type="password" name="password" class="form-control rounded-3" placeholder="Tối thiểu 6 ký tự" minlength="6" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Số điện thoại</label>
+                        <input asp-for="PhoneNumber" class="form-control rounded-3" placeholder="0901234567" />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small text-secondary">Địa chỉ giao hàng</label>
+                    <input asp-for="Address" class="form-control rounded-3" placeholder="Số nhà, Đường, Quận/Huyện, Tỉnh/TP..." />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-bold mb-3">
+                    Đăng ký ngay
+                </button>
+
+                <div class="text-center pt-2 border-top">
+                    <span class="text-muted small">Đã có tài khoản?</span>
+                    <a asp-controller="Account" asp-action="Login" class="text-primary fw-bold ms-1">
+                        Đăng nhập tại đây
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

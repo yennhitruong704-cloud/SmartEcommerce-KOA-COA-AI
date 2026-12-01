@@ -1,0 +1,201 @@
+@using SmartEcommerce.Helpers
+@model SmartEcommerce.Models.Cart
+@{
+    ViewData["Title"] = "Thanh toán & Đặt hàng";
+    var user = ViewBag.User as SmartEcommerce.Models.User;
+    decimal total = Model?.CartItems?.Sum(ci => ci.Quantity * (ci.Product != null ? ci.Product.Price : 0)) ?? 0;
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-lg-10">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h2 class="section-heading">
+                <i class="fa-solid fa-credit-card text-primary me-2"></i>Thanh toán &amp; Đặt hàng
+            </h2>
+            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-primary rounded-pill px-3 py-1.5 small fw-semibold">
+                <i class="fa-solid fa-arrow-left me-1"></i>Quay lại giỏ hàng
+            </a>
+        </div>
+
+        <form asp-controller="Order" asp-action="PlaceOrder" method="post" id="checkoutForm">
+            @Html.AntiForgeryToken()
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="product-card-clean p-4">
+                        <h5 class="fw-bold mb-3 pb-2 border-bottom">Thông tin nhận hàng</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label text-secondary fw-semibold small">Họ và tên người nhận</label>
+                            <input type="text" class="form-control bg-light" value="@(user?.FullName ?? User.Identity?.Name)" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-secondary fw-semibold small">Email</label>
+                            <input type="email" class="form-control bg-light" value="@(user?.Email)" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-secondary fw-semibold small">Số điện thoại</label>
+                            <input type="text" class="form-control" value="@(user?.PhoneNumber ?? "0980000001")" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-secondary fw-semibold small">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                            <textarea name="shippingAddress" class="form-control" rows="2" required>@(user?.Address ?? "Hà Nội")</textarea>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 pb-2 border-bottom">Phương thức thanh toán</h5>
+
+                        <div class="mb-3">
+                            <div class="form-check p-3 rounded-3 border mb-2">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="pmCod" value="COD" checked onchange="toggleBankTransferInfo(false)">
+                                <label class="form-check-label fw-semibold ms-2" for="pmCod">
+                                    <i class="fa-solid fa-hand-holding-dollar text-success me-1"></i> Thanh toán khi nhận hàng (COD)
+                                </label>
+                            </div>
+
+                            <div class="form-check p-3 rounded-3 border">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="pmBank" value="BANK_TRANSFER" onchange="toggleBankTransferInfo(true)">
+                                <label class="form-check-label fw-semibold ms-2" for="pmBank">
+                                    <i class="fa-solid fa-qrcode text-primary me-1"></i> Chuyển khoản ngân hàng (VietQR)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="bankTransferBox" class="p-3 rounded-3 d-none" style="background-color:#EFF6FF; border:1px solid #BFDBFE;">
+                            <h6 class="fw-bold text-primary mb-2">Thông tin chuyển khoản</h6>
+                            <div class="row align-items-center">
+                                <div class="col-sm-7 small text-secondary">
+                                    <p class="mb-1">Ngân hàng: <strong>MB Bank</strong></p>
+                                    <p class="mb-1">Số TK: <strong class="text-danger">999988889999</strong></p>
+                                    <p class="mb-1">Chủ TK: <strong>SMARTTECH AI STORE</strong></p>
+                                    <p class="mb-0">Nội dung: <code>THANHTOAN_@User.Identity?.Name</code></p>
+                                </div>
+                                <div class="col-sm-5 text-center mt-2 mt-sm-0">
+                                    <img id="vietQrImg" src="https://img.vietqr.io/image/MB-999988889999-compact2.png?amount=@((long)total)&addInfo=THANHTOAN_@User.Identity?.Name" class="img-fluid rounded-2 border" style="max-height: 110px;" alt="VietQR">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="product-card-clean p-4 h-auto">
+                        <h5 class="fw-bold mb-3 pb-2 border-bottom">Đơn hàng của bạn (@(Model?.CartItems?.Count ?? 0) sản phẩm)</h5>
+
+                        <div class="mb-3 d-flex flex-column gap-2" style="max-height: 290px; overflow-y: auto;">
+                            @if (Model?.CartItems != null)
+                            {
+                                @foreach (var item in Model.CartItems)
+                                {
+                                    var p = item.Product;
+                                    if (p != null)
+                                    {
+                                        <div class="d-flex align-items-center justify-content-between p-2.5 rounded-3 border bg-light">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img src="@ProductHelper.GetProductImageUrl(p)"
+                                                     style="width: 56px; height: 56px; object-fit: contain; border-radius: 8px;"
+                                                     class="bg-white border p-1 flex-shrink-0"
+                                                     alt="@p.Name"
+                                                     onerror="this.onerror=null; this.src='@ProductHelper.GetCategoryUnsplashUrl(p.CategoryId, p.Name, p.ProductId)';">
+                                                <div>
+                                                    <strong class="d-block small text-truncate" style="max-width: 210px;">@p.Name</strong>
+                                                    <small class="text-muted">Số lượng: x@(item.Quantity)</small>
+                                                </div>
+                                            </div>
+                                            <span class="fw-bold small" style="color: #C2410C;">@((item.Quantity * p.Price).ToString("N0"))₫</span>
+                                        </div>
+                                    }
+                                }
+                            }
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-secondary fw-semibold small mb-1">
+                                <i class="fa-solid fa-ticket text-primary me-1"></i>Mã giảm giá / Voucher
+                            </label>
+                            <div class="checkout-voucher-box">
+                                <input type="text"
+                                       id="voucherCodeInput"
+                                       class="checkout-voucher-input"
+                                       placeholder="Nhập mã ưu đãi (VD: SMARTTECH10)..." />
+                                <button type="button" class="checkout-voucher-btn" onclick="applyCheckoutVoucher()">
+                                    Áp dụng
+                                </button>
+                            </div>
+                            <div id="voucherFeedbackMsg" class="small mt-1 d-none"></div>
+                        </div>
+
+                        <hr class="my-3" />
+                        <div class="d-flex justify-content-between mb-2 text-secondary">
+                            <span>Tạm tính:</span>
+                            <span class="fw-bold text-dark">@total.ToString("N0")₫</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-secondary d-none" id="voucherDiscountRow">
+                            <span>Giảm giá Voucher:</span>
+                            <span class="fw-bold text-success" id="voucherDiscountValue">-0₫</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 text-secondary">
+                            <span>Vận chuyển:</span>
+                            <span class="text-success fw-semibold">Miễn phí</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-4 pt-2 border-top">
+                            <span class="fw-bold fs-5">Tổng cộng:</span>
+                            <span class="product-card-price m-0" id="checkoutFinalTotalDisplay" style="font-size: 1.55rem;">@total.ToString("N0")₫</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg rounded-3 w-100 fw-bold py-2.5">
+                            Xác nhận đặt hàng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleBankTransferInfo(show) {
+            const box = document.getElementById('bankTransferBox');
+            if (show) box.classList.remove('d-none');
+            else box.classList.add('d-none');
+        }
+
+        function applyCheckoutVoucher() {
+            const input = document.getElementById('voucherCodeInput');
+            const msg = document.getElementById('voucherFeedbackMsg');
+            const discountRow = document.getElementById('voucherDiscountRow');
+            const discountVal = document.getElementById('voucherDiscountValue');
+            const finalDisplay = document.getElementById('checkoutFinalTotalDisplay');
+            const baseTotal = @((long)total);
+            const code = (input ? input.value : '').trim().toUpperCase();
+
+            if (!msg) return;
+            msg.classList.remove('d-none', 'text-success', 'text-danger');
+
+            if (!code) {
+                msg.classList.add('text-danger');
+                msg.textContent = 'Vui lòng nhập mã giảm giá trước khi áp dụng.';
+                return;
+            }
+
+            if (code === 'SMARTTECH10' || code === 'KOACOA' || code === 'VIP50K') {
+                const discount = code === 'VIP50K' ? Math.min(50000, baseTotal) : Math.round(baseTotal * 0.05);
+                const newTotal = Math.max(0, baseTotal - discount);
+                if (discountRow) discountRow.classList.remove('d-none');
+                if (discountVal) discountVal.textContent = '-' + discount.toLocaleString('vi-VN') + '₫';
+                if (finalDisplay) finalDisplay.textContent = newTotal.toLocaleString('vi-VN') + '₫';
+                const qrImg = document.getElementById('vietQrImg');
+                if (qrImg) {
+                    qrImg.src = 'https://img.vietqr.io/image/MB-999988889999-compact2.png?amount=' + newTotal + '&addInfo=THANHTOAN_@User.Identity?.Name';
+                }
+                msg.classList.add('text-success');
+                msg.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>Áp dụng mã ưu đãi <strong>' + code + '</strong> thành công!';
+            } else {
+                msg.classList.add('text-danger');
+                msg.innerHTML = '<i class="fa-solid fa-circle-exclamation me-1"></i>Mã chưa hợp lệ. Gợi ý mã dùng thử: <strong>SMARTTECH10</strong> hoặc <strong>KOACOA</strong>.';
+            }
+        }
+    </script>
+}

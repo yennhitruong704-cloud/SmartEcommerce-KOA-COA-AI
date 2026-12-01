@@ -1,0 +1,75 @@
+@model IEnumerable<SmartEcommerce.Models.UserInteraction>
+@{
+    ViewData["Title"] = "Nhật ký tương tác người dùng (User Interactions Log)";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int totalCount = ViewBag.TotalCount ?? 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-database text-info me-2"></i>Nhật ký tương tác (User Interactions Log)</h3>
+        <small class="text-muted">Tổng cộng: <strong>@totalCount.ToString("N0")</strong> sự kiện được lưu vết phục vụ huấn luyện AI</small>
+    </div>
+    <a asp-controller="Admin" asp-action="AiStats" class="btn btn-outline-info rounded-pill"><i class="fa-solid fa-brain me-1"></i>Thống kê AI</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-custom align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Người dùng (UserId)</th>
+                <th>Sản phẩm (ProductId)</th>
+                <th>Loại tương tác (Type)</th>
+                <th>Điểm cơ sở (Score)</th>
+                <th>Thời điểm tương tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ui in Model)
+            {
+                <tr>
+                    <td class="font-monospace text-muted">#@ui.InteractionId</td>
+                    <td>@ui.User?.FullName <span class="text-info">(ID: @ui.UserId)</span></td>
+                    <td>@ui.Product?.Name <span class="text-warning">(ID: @ui.ProductId)</span></td>
+                    <td>
+                        @if (ui.InteractionType == 1)
+                        {
+                            <span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fa-solid fa-eye me-1"></i>1 = View</span>
+                        }
+                        else if (ui.InteractionType == 2)
+                        {
+                            <span class="badge bg-primary rounded-pill px-3 py-2"><i class="fa-solid fa-cart-plus me-1"></i>2 = Cart</span>
+                        }
+                        else if (ui.InteractionType == 3)
+                        {
+                            <span class="badge bg-success rounded-pill px-3 py-2"><i class="fa-solid fa-bag-shopping me-1"></i>3 = Purchase</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2"><i class="fa-solid fa-star me-1"></i>4 = Rating</span>
+                        }
+                    </td>
+                    <td class="fw-bold font-monospace">@ui.InteractionScore</td>
+                    <td>@ui.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+@if (totalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= Math.Min(totalPages, 15); i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link" asp-controller="Admin" asp-action="UserInteractions" asp-route-page="@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

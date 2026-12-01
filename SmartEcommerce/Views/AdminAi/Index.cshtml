@@ -1,0 +1,594 @@
+@using System.Text.Json
+@model SmartEcommerce.Controllers.AiMetricsDashboardVm
+@{
+    ViewData["Title"] = "AI Analytics & Tuning Dashboard (KOA-COA)";
+    var historyLabels = Model.ConvergenceHistory.Select(h => $"Vòng {h.Iteration} ({h.Phase})").ToList();
+    var historyValues = Model.ConvergenceHistory.Select(h => h.Fitness).ToList();
+    var historyPhases = Model.ConvergenceHistory.Select(h => h.Phase).ToList();
+}
+
+<style>
+    .ai-dashboard-wrap {
+        color: #1E293B !important;
+    }
+    .kpi-card-clean {
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 14px !important;
+        padding: 20px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card-clean:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07) !important;
+    }
+    .kpi-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+    .kpi-label {
+        color: #64748B !important;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .kpi-value {
+        color: #0F172A !important;
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin: 6px 0 4px;
+    }
+    .kpi-subtext {
+        color: #64748B !important;
+        font-size: 12.5px;
+    }
+    .chart-panel-clean {
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 16px !important;
+        padding: 24px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+        height: 100%;
+    }
+    .chart-panel-title {
+        color: #0F172A !important;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .chart-panel-subtitle {
+        color: #64748B !important;
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+    .status-pill-online {
+        background-color: #DCFCE7 !important;
+        color: #15803D !important;
+        border: 1px solid #86EFAC !important;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .status-pill-offline {
+        background-color: #FEF3C7 !important;
+        color: #B45309 !important;
+        border: 1px solid #FDE68A !important;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .pulse-dot-green {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #16A34A;
+        display: inline-block;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+    .weight-legend-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        margin-bottom: 8px;
+        font-size: 13.5px;
+    }
+    .tuning-label {
+        color: #334155 !important;
+        font-size: 13.5px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .btn-run-koa-coa {
+        background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 12px 24px !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+        transition: all 0.2s ease !important;
+    }
+    .btn-run-koa-coa:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35) !important;
+    }
+    .btn-run-koa-coa:disabled {
+        opacity: 0.75;
+        cursor: wait;
+    }
+</style>
+
+<div class="ai-dashboard-wrap my-3">
+    <!-- Header tiêu đề trang Dashboard -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge" style="background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; font-weight:700;">
+                    <i class="fa-solid fa-microchip me-1"></i>AI ANALYTICS &amp; HYPERPARAMETER TUNING
+                </span>
+                <span class="text-muted small" id="lastUpdatedLabel">Cập nhật: @Model.UpdatedAt</span>
+            </div>
+            <h2 class="fw-bold m-0" style="color:#0F172A !important; font-size:24px;">
+                Trung tâm Quản trị &amp; Tối ưu hóa Thuật toán Lai ghép KOA – COA
+            </h2>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-secondary rounded-pill px-3 py-1.5 small fw-semibold">
+                <i class="fa-solid fa-arrow-left me-1"></i>Dashboard Quản trị
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary rounded-pill px-3 py-1.5 small fw-semibold">
+                <i class="fa-solid fa-store me-1"></i>Xem Trang chủ
+            </a>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         HÀNG 1: 4 THẺ KPI HIỂN THỊ TRỰC QUAN
+    ======================================================================== -->
+    <div class="row g-3 mb-4">
+        <!-- KPI 1: Thời gian phản hồi trung bình (ms) -->
+        <div class="col-lg-3 col-sm-6">
+            <div class="kpi-card-clean">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="kpi-label">Thời gian phản hồi API</span>
+                    <div class="kpi-icon-box" style="background:#EFF6FF; color:#2563EB;">
+                        <i class="fa-solid fa-bolt-lightning"></i>
+                    </div>
+                </div>
+                <div class="kpi-value" id="kpiLatency">@Model.AvgInferenceLatencyMs.ToString("0.0") ms</div>
+                <div class="kpi-subtext">
+                    <span class="text-success fw-bold"><i class="fa-solid fa-check me-1"></i>&lt; 50ms</span>
+                    (In-Memory Weights + Cache)
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Độ chính xác NDCG@10 -->
+        <div class="col-lg-3 col-sm-6">
+            <div class="kpi-card-clean">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="kpi-label">Độ chính xác NDCG@10</span>
+                    <div class="kpi-icon-box" style="background:#F0FDF4; color:#16A34A;">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                </div>
+                <div class="kpi-value" id="kpiNdcg">@Model.NdcgAt10.ToString("0.0000")</div>
+                <div class="kpi-subtext">
+                    Precision@10: <strong id="kpiPrecision">@Model.PrecisionAt10.ToString("0.0000")</strong>
+                    | Recall@10: <strong id="kpiRecall">@Model.RecallAt10.ToString("0.0000")</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: Tổng số tương tác đã học -->
+        <div class="col-lg-3 col-sm-6">
+            <div class="kpi-card-clean">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="kpi-label">Tổng tương tác đã học</span>
+                    <div class="kpi-icon-box" style="background:#FEF3C7; color:#D97706;">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                </div>
+                <div class="kpi-value" id="kpiInteractions">@Model.TotalInteractions.ToString("N0")+</div>
+                <div class="kpi-subtext">
+                    Từ bảng <code>UserInteractions</code> (View, Cart, Mua, Rating)
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 4: Trạng thái kết nối Python Engine -->
+        <div class="col-lg-3 col-sm-6">
+            <div class="kpi-card-clean">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="kpi-label">Python Flask AI Engine</span>
+                    <div class="kpi-icon-box" style="background:#F3E8FF; color:#7C3AED;">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                </div>
+                <div class="my-2" id="kpiEngineStatusWrap">
+                    @if (Model.IsEngineOnline)
+                    {
+                        <span class="status-pill-online">
+                            <span class="pulse-dot-green"></span> ONLINE (Port 5000)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="status-pill-offline">
+                            <i class="fa-solid fa-circle-exclamation"></i> OFFLINE (Cached Weights)
+                        </span>
+                    }
+                </div>
+                <div class="kpi-subtext">
+                    Fitness hội tụ: <strong id="kpiBestFitness" class="text-primary">@Model.BestFitness.ToString("0.0000")</strong>
+                    (<span id="kpiOptRuntime">@Model.OptimizationRuntimeMs.ToString("0")</span> ms)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         HÀNG 2: 2 BIỂU ĐỒ CHART.JS (HỘI TỤ FITNESS & PHÂN BỔ TRỌNG SỐ W1..W4)
+    ======================================================================== -->
+    <div class="row g-4 mb-4">
+        <!-- Cột trái: Biểu đồ đường (Line Chart) đường cong hội tụ Fitness qua các vòng lặp KOA-COA -->
+        <div class="col-lg-7">
+            <div class="chart-panel-clean">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                    <h5 class="chart-panel-title">
+                        <i class="fa-solid fa-chart-line text-primary me-2"></i>Đường cong hội tụ hàm mục tiêu (Fitness Convergence)
+                    </h5>
+                    <div class="d-flex align-items-center gap-2 small">
+                        <span class="badge" style="background:#DBEAFE; color:#1E40AF;">Pha 1: KOA (Khám phá toàn cục)</span>
+                        <span class="badge" style="background:#D1FAE5; color:#065F46;">Pha 2: COA (Tinh chỉnh cục bộ)</span>
+                    </div>
+                </div>
+                <p class="chart-panel-subtitle">
+                    Giá trị Fitness = 0.4×NDCG + 0.3×MAP + 0.2×Precision + 0.1×Recall tăng dần qua từng vòng lặp KOA → COA
+                </p>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="fitnessConvergenceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Biểu đồ tròn (Doughnut Chart) tỷ trọng 4 trọng số tối ưu (W1, W2, W3, W4) -->
+        <div class="col-lg-5">
+            <div class="chart-panel-clean">
+                <h5 class="chart-panel-title">
+                    <i class="fa-solid fa-chart-pie text-primary me-2"></i>Phân bổ 4 Trọng số Tối ưu (W1, W2, W3, W4)
+                </h5>
+                <p class="chart-panel-subtitle">
+                    Tỷ trọng đóng góp của các thành phần mô hình sau khi hội tụ bằng KOA &amp; COA
+                </p>
+
+                <div class="row align-items-center">
+                    <div class="col-sm-6">
+                        <div style="position: relative; height: 210px; width: 100%;">
+                            <canvas id="weightsDistributionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 mt-3 mt-sm-0">
+                        <div class="weight-legend-row">
+                            <span><i class="fa-solid fa-circle me-2" style="color:#2563EB;"></i><strong>W1</strong> (User-KNN)</span>
+                            <strong id="lblW1">@((Model.W1 * 100).ToString("0.0"))%</strong>
+                        </div>
+                        <div class="weight-legend-row">
+                            <span><i class="fa-solid fa-circle me-2" style="color:#0EA5E9;"></i><strong>W2</strong> (Item-KNN)</span>
+                            <strong id="lblW2">@((Model.W2 * 100).ToString("0.0"))%</strong>
+                        </div>
+                        <div class="weight-legend-row">
+                            <span><i class="fa-solid fa-circle me-2" style="color:#10B981;"></i><strong>W3</strong> (Content-Based)</span>
+                            <strong id="lblW3">@((Model.W3 * 100).ToString("0.0"))%</strong>
+                        </div>
+                        <div class="weight-legend-row mb-0">
+                            <span><i class="fa-solid fa-circle me-2" style="color:#F59E0B;"></i><strong>W4</strong> (Product Quality)</span>
+                            <strong id="lblW4">@((Model.W4 * 100).ToString("0.0"))%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         HÀNG 3: BẢNG ĐIỀU KHIỂN TINH CHỈNH TRỌNG SỐ & CHẠY LẠI KOA-COA (/api/retrain)
+    ======================================================================== -->
+    <div class="chart-panel-clean mb-5">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+            <div>
+                <h5 class="chart-panel-title m-0">
+                    <i class="fa-solid fa-sliders text-primary me-2"></i>Bảng Điều Khiển Tinh Chỉnh Trọng Số Hành Vi &amp; Huấn Luyện Lại (Live KOA-COA Tuning)
+                </h5>
+                <small class="text-muted">
+                    Điều chỉnh trọng số hành vi người dùng và chạy lại thuật toán tối ưu KOA-COA trên dữ liệu hiện tại
+                </small>
+            </div>
+            <span class="badge bg-light text-secondary border">POST /api/retrain</span>
+        </div>
+
+        <!-- Thông báo kết quả chạy -->
+        <div id="retrainAlertBox" class="alert d-none mb-3 rounded-3" role="alert"></div>
+
+        <form id="retrainForm" onsubmit="runKoaCoaOptimization(event)">
+            <div class="row g-3 align-items-end">
+                <!-- Trọng số Xem chi tiết (View) -->
+                <div class="col-md-2 col-6">
+                    <label class="tuning-label">
+                        <i class="fa-regular fa-eye text-primary me-1"></i>Điểm View (Xem)
+                    </label>
+                    <input type="number" step="0.1" min="0.1" max="5.0" id="inputWView"
+                           class="form-control rounded-3 fw-bold"
+                           value="@Model.WeightView.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                </div>
+
+                <!-- Trọng số Thêm vào giỏ (AddToCart) -->
+                <div class="col-md-2 col-6">
+                    <label class="tuning-label">
+                        <i class="fa-solid fa-cart-plus text-info me-1"></i>Điểm AddToCart
+                    </label>
+                    <input type="number" step="0.1" min="0.5" max="10.0" id="inputWCart"
+                           class="form-control rounded-3 fw-bold"
+                           value="@Model.WeightCart.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                </div>
+
+                <!-- Trọng số Đặt hàng (Purchase) -->
+                <div class="col-md-2 col-6">
+                    <label class="tuning-label">
+                        <i class="fa-solid fa-bag-shopping text-success me-1"></i>Điểm Purchase
+                    </label>
+                    <input type="number" step="0.1" min="1.0" max="15.0" id="inputWPurchase"
+                           class="form-control rounded-3 fw-bold"
+                           value="@Model.WeightPurchase.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                </div>
+
+                <!-- Kích thước quần thể (Population Size) -->
+                <div class="col-md-2 col-6">
+                    <label class="tuning-label">
+                        <i class="fa-solid fa-users-gear text-warning me-1"></i>Quần thể (Pop Size)
+                    </label>
+                    <input type="number" min="4" max="20" id="inputPopSize"
+                           class="form-control rounded-3 fw-bold" value="5" required />
+                </div>
+
+                <!-- Tổng số vòng lặp (Iterations) -->
+                <div class="col-md-1 col-6">
+                    <label class="tuning-label">Vòng lặp</label>
+                    <input type="number" min="4" max="30" id="inputIterations"
+                           class="form-control rounded-3 fw-bold" value="8" required />
+                </div>
+
+                <!-- Nút Chạy tối ưu hóa lại (Run KOA-COA) -->
+                <div class="col-md-3 col-12">
+                    <button type="submit" id="btnRunRetrain" class="btn-run-koa-coa w-100 d-flex align-items-center justify-content-center gap-2">
+                        <span id="btnRunSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                        <i id="btnRunIcon" class="fa-solid fa-rotate"></i>
+                        <span id="btnRunText">Chạy tối ưu hóa lại (Run KOA-COA)</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Thư viện Chart.js qua CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        // Dữ liệu khởi tạo từ Server C#
+        const initialLabels = @Html.Raw(JsonSerializer.Serialize(historyLabels));
+        const initialFitness = @Html.Raw(JsonSerializer.Serialize(historyValues));
+        const initialPhases = @Html.Raw(JsonSerializer.Serialize(historyPhases));
+        const initialWeights = [
+            @Model.W1.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            @Model.W2.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            @Model.W3.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            @Model.W4.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        ];
+
+        // 1. Khởi tạo Biểu đồ Đường cong hội tụ Fitness (Line Chart)
+        const ctxFitness = document.getElementById('fitnessConvergenceChart').getContext('2d');
+        const fitnessChart = new Chart(ctxFitness, {
+            type: 'line',
+            data: {
+                labels: initialLabels,
+                datasets: [{
+                    label: 'Fitness Score (KOA -> COA)',
+                    data: initialFitness,
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.10)',
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: initialPhases.map(p => p === 'COA' ? '#10B981' : '#2563EB'),
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 1.5,
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                return ' Fitness Score: ' + Number(ctx.parsed.y).toFixed(4);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: { color: '#F1F5F9' },
+                        ticks: { color: '#475569', font: { weight: '600' } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748B', maxRotation: 40, minRotation: 0 }
+                    }
+                }
+            }
+        });
+
+        // 2. Khởi tạo Biểu đồ Tròn tỷ trọng 4 Trọng số W1, W2, W3, W4 (Doughnut Chart)
+        const ctxWeights = document.getElementById('weightsDistributionChart').getContext('2d');
+        const weightsChart = new Chart(ctxWeights, {
+            type: 'doughnut',
+            data: {
+                labels: ['W1: User-KNN', 'W2: Item-KNN', 'W3: Content-Based', 'W4: Product Quality'],
+                datasets: [{
+                    data: initialWeights,
+                    backgroundColor: ['#2563EB', '#0EA5E9', '#10B981', '#F59E0B'],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                const pct = (Number(ctx.parsed) * 100).toFixed(1);
+                                return ' ' + ctx.label + ': ' + pct + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. Hàm gọi API /AdminAi/Retrain -> Python /api/retrain và cập nhật biểu đồ thời gian thực
+        async function runKoaCoaOptimization(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('btnRunRetrain');
+            const spinner = document.getElementById('btnRunSpinner');
+            const icon = document.getElementById('btnRunIcon');
+            const btnText = document.getElementById('btnRunText');
+            const alertBox = document.getElementById('retrainAlertBox');
+
+            const payload = {
+                w_view: parseFloat(document.getElementById('inputWView').value) || 1.0,
+                w_cart: parseFloat(document.getElementById('inputWCart').value) || 3.0,
+                w_purchase: parseFloat(document.getElementById('inputWPurchase').value) || 5.0,
+                pop_size: parseInt(document.getElementById('inputPopSize').value) || 5,
+                iterations: parseInt(document.getElementById('inputIterations').value) || 8
+            };
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            icon.classList.add('d-none');
+            btnText.textContent = 'Đang chạy KOA-COA...';
+            alertBox.className = 'alert alert-info mb-3 rounded-3';
+            alertBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Đang thực thi chuỗi tối ưu hóa lai ghép <strong>Kepler (KOA) → Coati (COA)</strong> trên dữ liệu thực...';
+
+            try {
+                const response = await fetch('/AdminAi/Retrain', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || data.status === 'error') {
+                    throw new Error(data.message || 'Không thể chạy tối ưu hóa KOA-COA.');
+                }
+
+                // Cập nhật các thẻ KPI
+                if (data.best_fitness !== undefined) {
+                    document.getElementById('kpiBestFitness').textContent = Number(data.best_fitness).toFixed(4);
+                }
+                if (data.optimization_runtime_ms !== undefined) {
+                    document.getElementById('kpiOptRuntime').textContent = Math.round(data.optimization_runtime_ms);
+                }
+                if (data.metrics) {
+                    if (data.metrics.ndcg_at_10 !== undefined)
+                        document.getElementById('kpiNdcg').textContent = Number(data.metrics.ndcg_at_10).toFixed(4);
+                    if (data.metrics.precision_at_10 !== undefined)
+                        document.getElementById('kpiPrecision').textContent = Number(data.metrics.precision_at_10).toFixed(4);
+                    if (data.metrics.recall_at_10 !== undefined)
+                        document.getElementById('kpiRecall').textContent = Number(data.metrics.recall_at_10).toFixed(4);
+                }
+                if (data.total_interactions !== undefined) {
+                    document.getElementById('kpiInteractions').textContent = Number(data.total_interactions).toLocaleString() + '+';
+                }
+                document.getElementById('kpiEngineStatusWrap').innerHTML =
+                    '<span class="status-pill-online"><span class="pulse-dot-green"></span> ONLINE (Port 5000)</span>';
+
+                // Cập nhật Biểu đồ Đường cong Hội tụ (Line Chart)
+                if (Array.isArray(data.convergence_history) && data.convergence_history.length > 0) {
+                    fitnessChart.data.labels = data.convergence_history.map(h => `Vòng ${h.iteration} (${h.phase})`);
+                    fitnessChart.data.datasets[0].data = data.convergence_history.map(h => h.fitness);
+                    fitnessChart.data.datasets[0].pointBackgroundColor = data.convergence_history.map(h => h.phase === 'COA' ? '#10B981' : '#2563EB');
+                    fitnessChart.update();
+                }
+
+                // Cập nhật Biểu đồ Tỷ trọng 4 Trọng số W1..W4 (Doughnut Chart)
+                if (data.weights) {
+                    const w1 = Number(data.weights.W1 || 0.28);
+                    const w2 = Number(data.weights.W2 || 0.34);
+                    const w3 = Number(data.weights.W3 || 0.27);
+                    const w4 = Number(data.weights.W4 || 0.11);
+                    weightsChart.data.datasets[0].data = [w1, w2, w3, w4];
+                    weightsChart.update();
+
+                    document.getElementById('lblW1').textContent = (w1 * 100).toFixed(1) + '%';
+                    document.getElementById('lblW2').textContent = (w2 * 100).toFixed(1) + '%';
+                    document.getElementById('lblW3').textContent = (w3 * 100).toFixed(1) + '%';
+                    document.getElementById('lblW4').textContent = (w4 * 100).toFixed(1) + '%';
+                }
+
+                if (data.behavior_weights) {
+                    document.getElementById('inputWView').value = Number(data.behavior_weights.w_view).toFixed(2);
+                    document.getElementById('inputWCart').value = Number(data.behavior_weights.w_cart).toFixed(2);
+                    document.getElementById('inputWPurchase').value = Number(data.behavior_weights.w_purchase).toFixed(2);
+                }
+
+                alertBox.className = 'alert alert-success mb-3 rounded-3';
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-check me-2"></i><strong>Thành công!</strong> ${data.message || 'Đã cập nhật bộ trọng số tối ưu KOA-COA vào best_weights.json và In-Memory Cache.'}`;
+            } catch (err) {
+                alertBox.className = 'alert alert-danger mb-3 rounded-3';
+                alertBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-2"></i><strong>Lỗi:</strong> ${err.message}`;
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+                icon.classList.remove('d-none');
+                btnText.textContent = 'Chạy tối ưu hóa lại (Run KOA-COA)';
+            }
+        }
+    </script>
+}

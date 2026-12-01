@@ -1,0 +1,64 @@
+@model IEnumerable<SmartEcommerce.Models.User>
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+    <h3 class="font-display fw-bold m-0"><i class="fa-solid fa-users text-primary me-2"></i>Quản lý người dùng</h3>
+    <a asp-controller="Admin" asp-action="Dashboard" class="studio-auth-outline">
+        <i class="fa-solid fa-arrow-left me-1"></i>Về Dashboard
+    </a>
+</div>
+
+<div class="table-responsive product-card-clean p-0 overflow-hidden">
+    <table class="table table-custom align-middle m-0">
+        <thead>
+            <tr>
+                <th class="ps-3">ID</th>
+                <th>Username</th>
+                <th>Họ và tên</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th class="pe-3">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td class="ps-3 font-mono-num text-muted">#@u.UserId</td>
+                    <td class="fw-bold text-dark">@u.Username</td>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td>@(u.PhoneNumber ?? "-")</td>
+                    <td>
+                        <span class="badge @(u.Role == "Admin" ? "bg-danger" : "bg-info text-dark") rounded-pill px-3 py-1">@u.Role</span>
+                    </td>
+                    <td>
+                        @if (u.IsActive)
+                        {
+                            <span class="badge bg-success rounded-pill px-3 py-1">Đang hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary rounded-pill px-3 py-1">Đã khóa</span>
+                        }
+                    </td>
+                    <td>
+                        @if (u.Role != "Admin")
+                        {
+                            <form asp-controller="Admin" asp-action="ToggleUserStatus" method="post" class="d-inline">
+                                <input type="hidden" name="userId" value="@u.UserId" />
+                                <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-outline-success") rounded-pill">
+                                    @(u.IsActive ? "Khóa tài khoản" : "Mở khóa")
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

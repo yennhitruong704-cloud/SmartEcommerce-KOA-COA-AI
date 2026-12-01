@@ -1,0 +1,278 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — SmartTech Studio (Kepler &amp; Coati AI)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <div class="studio-topbar">
+        <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span>
+                <strong>SmartTech Store</strong> - Thiết bị công nghệ chính hãng &amp; Gợi ý thông minh KOA-COA
+            </span>
+            <div class="d-none d-md-flex align-items-center gap-3">
+                <span>Bảo hành chính hãng 100%</span>
+                <span>•</span>
+                <span>Đổi trả 30 ngày</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="studio-header-wrap">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg studio-navbar-capsule">
+                <a class="navbar-brand d-flex align-items-center gap-2 me-4" asp-controller="Home" asp-action="Index">
+                    <div class="studio-brand-mark font-display">ST</div>
+                    <div class="d-flex flex-column">
+                        <span class="studio-brand-name">SmartTech</span>
+                        <span class="studio-brand-tag">KOA • COA Studio</span>
+                    </div>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#studioNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="studioNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link studio-nav-link" asp-controller="Home" asp-action="Index">Khám phá</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link studio-nav-link" asp-controller="Product" asp-action="Index">Kho sản phẩm</a>
+                        </li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link studio-nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" style="color:#14532D !important;">
+                                    Quản trị
+                                </a>
+                                <ul class="dropdown-menu shadow-sm border rounded-3 p-1">
+                                    <li><a class="dropdown-item rounded-2 py-2" asp-controller="Admin" asp-action="Dashboard">Tổng quan hệ thống</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" asp-controller="Admin" asp-action="Products">Quản lý Sản phẩm</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" asp-controller="Admin" asp-action="Orders">Quản lý Đơn hàng</a></li>
+                                    <li><a class="dropdown-item rounded-2 py-2" asp-controller="Admin" asp-action="Users">Quản lý Người dùng</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item rounded-2 py-2 fw-bold" style="color:#14532D;" asp-controller="AdminAi" asp-action="Index"><i class="fa-solid fa-sliders me-2"></i>AI Analytics &amp; KOA-COA</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <form asp-controller="Product" asp-action="Index" method="get" class="me-3 my-2 my-lg-0">
+                        <div class="studio-search-box">
+                            <input type="text" name="keyword" class="studio-search-input" placeholder="Tìm thiết bị công nghệ...">
+                            <button class="studio-search-btn" type="submit" title="Tìm kiếm">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="d-flex align-items-center gap-2">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Admin" asp-action="Dashboard" class="studio-cart-btn">
+                                <i class="fa-solid fa-chart-pie"></i>
+                                <span>Doanh thu &amp; Quản trị</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Cart" asp-action="Index" class="studio-cart-btn">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                <span>Giỏ hàng</span>
+                            </a>
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                <a asp-controller="Order" asp-action="Index" class="studio-auth-outline" title="Theo dõi đơn hàng">
+                                    <i class="fa-solid fa-truck-fast me-1"></i>Đơn hàng
+                                </a>
+                            }
+                        }
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <div class="dropdown">
+                                <button class="studio-auth-solid dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    @User.Identity.Name
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-1">
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <li><a class="dropdown-item rounded-2 py-2 fw-bold text-primary" asp-controller="Admin" asp-action="Dashboard"><i class="fa-solid fa-chart-pie me-2"></i>Doanh thu &amp; Dashboard</a></li>
+                                        <li><a class="dropdown-item rounded-2 py-2" asp-controller="AdminAi" asp-action="Index"><i class="fa-solid fa-sliders me-2"></i>AI Analytics &amp; KOA-COA</a></li>
+                                    }
+                                    else
+                                    {
+                                        <li><a class="dropdown-item rounded-2 py-2" asp-controller="Order" asp-action="Index"><i class="fa-solid fa-box me-2"></i>Theo dõi đơn hàng</a></li>
+                                    }
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                            <button type="submit" class="dropdown-item rounded-2 text-danger py-2">Đăng xuất</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="studio-auth-outline">Đăng nhập</a>
+                            <a asp-controller="Account" asp-action="Register" class="studio-auth-solid">Đăng ký</a>
+                        }
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <main class="container flex-grow-1">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3" role="alert">
+                <i class="fa-solid fa-check me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-3" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="studio-footer">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="studio-footer-brand-mark font-display">ST</div>
+                        <div class="d-flex flex-column">
+                            <span class="font-display fs-5 fw-bold text-white" style="line-height: 1.05;">SmartTech</span>
+                            <span style="font-size: 10.5px; font-weight: 700; color: #86EFAC; letter-spacing: 0.08em; text-transform: uppercase;">KOA • COA Studio</span>
+                        </div>
+                    </div>
+                    <p class="small mb-3" style="line-height: 1.65; color: #E5E7EB;">
+                        Nền tảng mua sắm công nghệ cá nhân hóa bằng AI, kết hợp thuật toán tối ưu hóa lai ghép Kepler (KOA) và Coati (COA) theo thời gian thực.
+                    </p>
+                    <div class="studio-footer-status-pill">
+                        <span class="studio-footer-dot"></span>
+                        <span>AI Engine Online • Latency &lt; 50ms</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="mb-3">Danh mục nổi bật</h6>
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                        <li>
+                            <a asp-controller="Product" asp-action="Index" asp-route-categoryId="1">
+                                <i class="fa-solid fa-angle-right" style="font-size: 11px; color: #86EFAC;"></i>
+                                <span>Điện thoại thông minh</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Product" asp-action="Index" asp-route-categoryId="2">
+                                <i class="fa-solid fa-angle-right" style="font-size: 11px; color: #86EFAC;"></i>
+                                <span>Laptop &amp; Workstation</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Product" asp-action="Index" asp-route-categoryId="3">
+                                <i class="fa-solid fa-angle-right" style="font-size: 11px; color: #86EFAC;"></i>
+                                <span>Máy tính bảng</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Product" asp-action="Index" asp-route-categoryId="4">
+                                <i class="fa-solid fa-angle-right" style="font-size: 11px; color: #86EFAC;"></i>
+                                <span>Tai nghe &amp; Âm thanh</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Product" asp-action="Index" asp-route-categoryId="5">
+                                <i class="fa-solid fa-angle-right" style="font-size: 11px; color: #86EFAC;"></i>
+                                <span>Phụ kiện công nghệ</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="mb-3">Hỗ trợ khách hàng</h6>
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                        <li>
+                            <a asp-controller="Product" asp-action="Index">
+                                <i class="fa-solid fa-shield-halved" style="font-size: 11.5px; color: #86EFAC;"></i>
+                                <span>Chính sách bảo hành chính hãng</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Order" asp-action="Index">
+                                <i class="fa-solid fa-arrows-rotate" style="font-size: 11.5px; color: #86EFAC;"></i>
+                                <span>Chính sách Đổi trả 30 ngày</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Cart" asp-action="Index">
+                                <i class="fa-solid fa-qrcode" style="font-size: 11.5px; color: #86EFAC;"></i>
+                                <span>Hướng dẫn thanh toán VietQR</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Order" asp-action="Index">
+                                <i class="fa-solid fa-truck-fast" style="font-size: 11.5px; color: #86EFAC;"></i>
+                                <span>Tra cứu &amp; Theo dõi đơn hàng</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="mb-3">Liên hệ &amp; Trạng thái AI</h6>
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2" style="color: #E5E7EB;">
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="fa-solid fa-location-dot mt-1" style="color: #86EFAC;"></i>
+                            <span>SmartTech AI Lab — Hà Nội, Việt Nam</span>
+                        </li>
+                        <li class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-phone-volume" style="color: #86EFAC;"></i>
+                            <span>Hotline: <strong>1900 6886</strong> (08:00 – 22:00)</span>
+                        </li>
+                        <li class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-envelope" style="color: #86EFAC;"></i>
+                            <span>support@smarttech-studio.vn</span>
+                        </li>
+                        <li class="d-flex align-items-center gap-2 pt-1">
+                            <i class="fa-solid fa-microchip" style="color: #86EFAC;"></i>
+                            <span class="font-mono-num" style="font-size: 11.5px;">KOA-COA Hybrid • NDCG@10: 0.9148</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-3 d-flex flex-wrap align-items-center justify-content-between gap-2 small" style="border-top: 1px solid rgba(255, 255, 255, 0.16); color: #D1D5DB;">
+                <span>© 2026 SmartTech — KOA • COA Studio. All rights reserved.</span>
+                <span class="font-mono-num" style="font-size: 12px; color: #86EFAC;">ASP.NET CORE 8.0 MVC • KEPLER &amp; COATI HYBRID AI</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

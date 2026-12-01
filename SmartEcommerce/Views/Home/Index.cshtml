@@ -1,0 +1,378 @@
+@using SmartEcommerce.Helpers
+@using SmartEcommerce.DTOs
+@model IEnumerable<SmartEcommerce.Models.Product>
+@{
+    ViewData["Title"] = "SmartTech — KOA • COA Studio";
+    var categories = ViewBag.Categories as List<SmartEcommerce.Models.Category> ?? new List<SmartEcommerce.Models.Category>();
+    var selectedCategoryId = Context.Request.Query["categoryId"].ToString();
+
+    var aiRecommendedItems = ViewBag.RecommendedProductViewModels as List<RecommendedProductViewModel>;
+    if (aiRecommendedItems == null || !aiRecommendedItems.Any())
+    {
+        var fallbackList = ViewBag.RecommendedProducts as List<SmartEcommerce.Models.Product> ?? new List<SmartEcommerce.Models.Product>();
+        aiRecommendedItems = fallbackList.Select(p => new RecommendedProductViewModel
+        {
+            Product = p,
+            RecommendReason = $"Gợi ý vì bạn vừa quan tâm {p.Category?.Name ?? "sản phẩm nổi bật"}"
+        }).ToList();
+    }
+
+    string[] brands = new[] { "Apple", "Samsung", "ASUS", "Logitech", "Anker", "Sony", "Ugreen" };
+
+    Func<string, string> ResolveProductBrand = (prodName) =>
+    {
+        var n = (prodName ?? "").ToLower();
+        if (n.Contains("iphone") || n.Contains("macbook") || n.Contains("ipad") || n.Contains("airpods") || n.Contains("apple") || n.Contains("magic")) return "Apple";
+        if (n.Contains("samsung") || n.Contains("galaxy")) return "Samsung";
+        if (n.Contains("asus") || n.Contains("rog") || n.Contains("zenbook") || n.Contains("tuf")) return "ASUS";
+        if (n.Contains("logitech")) return "Logitech";
+        if (n.Contains("anker")) return "Anker";
+        if (n.Contains("sony")) return "Sony";
+        if (n.Contains("ugreen")) return "Ugreen";
+        return "Other";
+    };
+}
+
+<section class="bento-ai-section mb-4">
+    <div class="row g-3 align-items-stretch">
+        <div class="col-lg-3">
+            <div class="bento-ai-manifesto">
+                <div>
+                    <div class="bento-kicker">
+                        <span>●</span> KOA • COA AI ENGINE
+                    </div>
+                    <h2 class="bento-manifesto-title">
+                        Tuyển chọn riêng theo gu của bạn
+                    </h2>
+                    <p class="bento-manifesto-desc">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <span>Xin chào <strong>@User.Identity.Name</strong>, danh sách bên cạnh được thuật toán Kepler &amp; Coati tối ưu trực tiếp từ lịch sử tương tác mới nhất của bạn.</span>
+                        }
+                        else
+                        {
+                            <span>Hệ thống tự động phân tích hành vi xem, giỏ hàng và độ tương đồng người dùng để đề xuất thiết bị phù hợp nhất theo thời gian thực.</span>
+                        }
+                    </p>
+                </div>
+
+                <div>
+                    <div class="bento-metric-pills mb-3">
+                        <span class="bento-metric-pill font-mono-num">NDCG@10: 0.9148</span>
+                        <span class="bento-metric-pill font-mono-num">&lt; 50ms</span>
+                        <span class="bento-metric-pill">In-Stock 100%</span>
+                    </div>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="AdminAi" asp-action="Index"
+                           class="d-inline-flex align-items-center gap-2 small fw-bold"
+                           style="color:#86EFAC !important;">
+                            <span>Mở bảng điều khiển KOA-COA</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="row g-3 h-100">
+                @{
+                    int rankIdx = 1;
+                }
+                @foreach (var item in aiRecommendedItems.Take(4))
+                {
+                    var prod = item.Product;
+                    var hasRatings = prod.Ratings != null && prod.Ratings.Any();
+                    var avgRating = hasRatings ? prod.Ratings.Average(r => (double)r.RatingValue) : 4.9;
+                    var resolvedImg = ProductHelper.GetProductImageUrl(prod);
+
+                    <div class="col-md-3 col-sm-6 d-flex">
+                        <div class="studio-product-card w-100 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@prod.ProductId" class="product-card-img-link">
+                                    <span class="studio-rank-tag">TOP #0@(rankIdx)</span>
+                                    <span class="studio-cat-tag">@(prod.Category?.Name ?? "Tech")</span>
+                                    <img src="@resolvedImg"
+                                         class="product-card-img"
+                                         alt="@prod.Name"
+                                         loading="lazy"
+                                         onerror="this.onerror=null; this.src='@ProductHelper.GetCategoryUnsplashUrl(prod.CategoryId, prod.Name, prod.ProductId)';">
+                                </a>
+
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@prod.ProductId"
+                                   class="product-card-name" title="@prod.Name">
+                                    @prod.Name
+                                </a>
+
+                                <div class="ai-explain-tag" title="@item.RecommendReason">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>@item.RecommendReason</span>
+                                </div>
+                            </div>
+
+                            <div class="studio-card-footer">
+                                <div>
+                                    <div class="product-card-price">@prod.Price.ToString("N0")₫</div>
+                                    <div class="small" style="font-size:11.5px; color:#6B7280;">
+                                        <span style="color:#D97706; font-weight:700;">★ @avgRating.ToString("F1")</span> • Kho: @prod.Stock
+                                    </div>
+                                </div>
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@prod.ProductId"
+                                       class="studio-add-btn" title="Chỉnh sửa sản phẩm">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        <span>Sửa</span>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <form asp-controller="Cart" asp-action="AddToCart" method="post" class="m-0">
+                                        <input type="hidden" name="productId" value="@prod.ProductId" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="studio-add-btn" title="Thêm vào giỏ hàng">
+                                            <i class="fa-solid fa-plus"></i>
+                                            <span>Giỏ</span>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    rankIdx++;
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="studio-catalog-layout mb-5">
+    <aside class="studio-cat-dock">
+        <div class="studio-dock-header">
+            Danh mục thiết bị (@categories.Count)
+        </div>
+        <div class="studio-dock-list" id="sidebarCategoryList">
+            <a href="javascript:void(0)" onclick="filterByCategory('', this)"
+               class="studio-dock-link active" data-cat-id="">
+                <div class="d-flex align-items-center">
+                    <span class="studio-dock-index">00</span>
+                    <span>Tất cả thiết bị</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="font-size:10px; opacity:0.6;"></i>
+            </a>
+
+            @{
+                int catNum = 1;
+            }
+            @foreach (var cat in categories)
+            {
+                <a href="javascript:void(0)" onclick="filterByCategory('@cat.CategoryId', this)"
+                   class="studio-dock-link" data-cat-id="@cat.CategoryId">
+                    <div class="d-flex align-items-center">
+                        <span class="studio-dock-index">@catNum.ToString("D2")</span>
+                        <span>@cat.Name</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="font-size:10px; opacity:0.5;"></i>
+                </a>
+                catNum++;
+            }
+        </div>
+    </aside>
+
+    <div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 gap-2" style="border-bottom: 1px solid #E5E7EB;">
+            <div>
+                <h2 class="font-display fw-bold m-0" style="font-size: 21px;">
+                    Bộ sưu tập công nghệ tiêu biểu
+                </h2>
+                <span class="small text-muted">Tuyển chọn các thiết bị chính hãng từ những thương hiệu hàng đầu</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <select id="homeSortSelect" class="techmart-sort-select" onchange="sortHomeCollection(this.value)">
+                    <option value="default">Sắp xếp: Tiêu biểu nhất</option>
+                    <option value="price-asc">Giá: Thấp đến Cao</option>
+                    <option value="price-desc">Giá: Cao đến Thấp</option>
+                    <option value="rating-desc">Đánh giá cao nhất</option>
+                </select>
+                <a asp-controller="Product" asp-action="Index" class="studio-auth-outline">
+                    <span>Xem tất cả</span>
+                    <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="brand-filter-bar" id="brandFilterBar">
+            <button type="button" class="brand-pill-btn active" data-brand="all" onclick="filterByBrand('all', this)">
+                Tất cả
+            </button>
+            @foreach (var b in brands)
+            {
+                <button type="button" class="brand-pill-btn" data-brand="@b" onclick="filterByBrand('@b', this)">
+                    @b
+                </button>
+            }
+        </div>
+
+        <div id="homeFeaturedGrid" class="products-grid-clean">
+            @{
+                int cardIdx = 0;
+            }
+            @foreach (var prod in Model)
+            {
+                cardIdx++;
+                var hasRatings = prod.Ratings != null && prod.Ratings.Any();
+                var avgRating = hasRatings ? prod.Ratings.Average(r => (double)r.RatingValue) : 5.0;
+                var soldCount = 85 + ((prod.ProductId * 17) % 240);
+                var oldPrice = prod.Price * 1.11m;
+                var resolvedImg = ProductHelper.GetProductImageUrl(prod);
+                var brandName = ResolveProductBrand(prod.Name);
+                bool isNewBadge = (cardIdx % 3 == 0);
+
+                <div class="studio-product-card home-collection-item h-100 d-flex flex-column justify-content-between"
+                     data-brand="@brandName"
+                     data-category="@prod.CategoryId"
+                     data-price="@prod.Price"
+                     data-order="@cardIdx"
+                     data-rating="@avgRating.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)">
+                    <div>
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@prod.ProductId" class="product-card-img-link">
+                            @if (isNewBadge)
+                            {
+                                <span class="studio-new-tag">MỚI</span>
+                            }
+                            else
+                            {
+                                <span class="studio-discount-tag">-10%</span>
+                            }
+                            <img src="@resolvedImg"
+                                 class="product-card-img"
+                                 alt="@prod.Name"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='@ProductHelper.GetCategoryUnsplashUrl(prod.CategoryId, prod.Name, prod.ProductId)';">
+                        </a>
+
+                        <span class="card-cat-inline">@(prod.Category?.Name ?? "Công nghệ")</span>
+
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@prod.ProductId"
+                           class="product-card-name" title="@prod.Name">
+                            @prod.Name
+                        </a>
+
+                        <div class="techmart-price-row">
+                            <span class="product-card-price">@prod.Price.ToString("N0")₫</span>
+                            <span class="techmart-old-price">@oldPrice.ToString("N0")₫</span>
+                        </div>
+
+                        <div class="techmart-rating-sold-row">
+                            <span class="techmart-star-score">★ @avgRating.ToString("0.0")</span>
+                            <span>| Đã bán @soldCount</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@prod.ProductId"
+                               class="btn-techmart-full-cart">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>Chỉnh sửa sản phẩm</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="m-0">
+                                <input type="hidden" name="productId" value="@prod.ProductId" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn-techmart-full-cart">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                    <span>Thêm vào giỏ</span>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="emptyFilterState" class="text-center py-5 d-none">
+            <p class="text-muted mb-2">Không có sản phẩm nào khớp đồng thời với bộ lọc hiện tại trên Trang chủ.</p>
+            <button type="button" class="studio-auth-outline" onclick="resetHomeFilters()">Hiển thị lại tất cả</button>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        let activeBrand = 'all';
+        let activeCategory = '';
+
+        function applyCombinedHomeFilter() {
+            const cards = document.querySelectorAll('#homeFeaturedGrid .home-collection-item');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const cardBrand = card.getAttribute('data-brand') || '';
+                const cardCat = card.getAttribute('data-category') || '';
+
+                const matchBrand = (activeBrand === 'all' || cardBrand.toLowerCase() === activeBrand.toLowerCase());
+                const matchCat = (activeCategory === '' || cardCat === activeCategory);
+
+                if (matchBrand && matchCat) {
+                    card.style.removeProperty('display');
+                    card.classList.remove('home-filter-hidden');
+                    visibleCount++;
+                } else {
+                    card.style.setProperty('display', 'none', 'important');
+                    card.classList.add('home-filter-hidden');
+                }
+            });
+
+            const emptyBox = document.getElementById('emptyFilterState');
+            if (emptyBox) {
+                emptyBox.classList.toggle('d-none', visibleCount > 0);
+            }
+        }
+
+        function filterByBrand(brand, btn) {
+            activeBrand = brand;
+            document.querySelectorAll('#brandFilterBar .brand-pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyCombinedHomeFilter();
+        }
+
+        function filterByCategory(catId, linkEl) {
+            activeCategory = catId;
+            document.querySelectorAll('#sidebarCategoryList .studio-dock-link').forEach(l => l.classList.remove('active'));
+            linkEl.classList.add('active');
+            applyCombinedHomeFilter();
+        }
+
+        function resetHomeFilters() {
+            activeBrand = 'all';
+            activeCategory = '';
+            document.querySelectorAll('#brandFilterBar .brand-pill-btn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
+            document.querySelectorAll('#sidebarCategoryList .studio-dock-link').forEach((l, idx) => l.classList.toggle('active', idx === 0));
+            applyCombinedHomeFilter();
+        }
+
+        function sortHomeCollection(mode) {
+            const grid = document.getElementById('homeFeaturedGrid');
+            const cards = Array.from(grid.querySelectorAll('.home-collection-item'));
+            cards.sort((a, b) => {
+                const pa = parseFloat(a.getAttribute('data-price')) || 0;
+                const pb = parseFloat(b.getAttribute('data-price')) || 0;
+                const ra = parseFloat(a.getAttribute('data-rating')) || 0;
+                const rb = parseFloat(b.getAttribute('data-rating')) || 0;
+                const oa = parseInt(a.getAttribute('data-order')) || 0;
+                const ob = parseInt(b.getAttribute('data-order')) || 0;
+                if (mode === 'price-asc') return pa - pb;
+                if (mode === 'price-desc') return pb - pa;
+                if (mode === 'rating-desc') return rb - ra;
+                return oa - ob;
+            });
+            cards.forEach(c => grid.appendChild(c));
+        }
+    </script>
+}

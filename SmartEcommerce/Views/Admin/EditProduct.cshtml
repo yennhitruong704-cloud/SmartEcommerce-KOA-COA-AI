@@ -1,0 +1,162 @@
+@using SmartEcommerce.Helpers
+@model SmartEcommerce.Models.Product
+@{
+    ViewData["Title"] = $"Chỉnh sửa & Xem trước - {Model.Name}";
+    var categories = ViewBag.Categories as List<SmartEcommerce.Models.Category> ?? new List<SmartEcommerce.Models.Category>();
+    string currentResolvedImg = ProductHelper.GetProductImageUrl(Model);
+}
+
+<div class="row g-4 my-3">
+    <!-- Cột trái (7/12): Form chỉnh sửa sản phẩm -->
+    <div class="col-lg-7">
+        <div class="product-card-clean p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <h4 class="font-display fw-bold m-0">
+                    <i class="fa-solid fa-pen-to-square text-primary me-2"></i>Chỉnh sửa thiết bị #@Model.ProductId
+                </h4>
+                <a asp-controller="Admin" asp-action="Products" class="studio-auth-outline small">
+                    <i class="fa-solid fa-arrow-left me-1"></i>Danh sách sản phẩm
+                </a>
+            </div>
+
+            <form asp-controller="Admin" asp-action="EditProduct" method="post">
+                <input type="hidden" asp-for="ProductId" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-secondary">Tên thiết bị <span class="text-danger">*</span></label>
+                    <input asp-for="Name" id="inpProdName" class="form-control rounded-3" required
+                           oninput="updateProductPreview()" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Danh mục <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryId" id="inpProdCat" class="form-select rounded-3" required
+                                onchange="updateProductPreview()">
+                            @foreach (var c in categories)
+                            {
+                                <option value="@c.CategoryId" selected="@(Model.CategoryId == c.CategoryId)">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                        <input asp-for="Price" id="inpProdPrice" type="number" step="1000" class="form-control rounded-3" required
+                               oninput="updateProductPreview()" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Số lượng tồn kho <span class="text-danger">*</span></label>
+                        <input asp-for="Stock" id="inpProdStock" type="number" min="0" class="form-control rounded-3" required
+                               oninput="updateProductPreview()" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-secondary">Trạng thái hiển thị</label>
+                        <div class="form-check form-switch pt-2">
+                            <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveSwitch">
+                            <label class="form-check-label fw-bold ms-2" for="isActiveSwitch">Đang kinh doanh (Active)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-secondary">URL Hình ảnh (Image URL)</label>
+                    <input asp-for="ImageUrl" id="inpProdImg" class="form-control rounded-3"
+                           oninput="updateProductPreview()" />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small text-secondary">Mô tả chi tiết</label>
+                    <textarea asp-for="Description" id="inpProdDesc" class="form-control rounded-3" rows="3"
+                              oninput="updateProductPreview()"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-bold">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>Apply &amp; Cập Nhật Thay Đổi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cột phải (5/12): Khung Xem Trước Giao Diện Thẻ Sản Phẩm Trước Khi Apply -->
+    <div class="col-lg-5">
+        <div class="product-card-clean p-4 sticky-top" style="top: 90px;">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <h6 class="font-display fw-bold m-0">
+                    <i class="fa-solid fa-eye text-primary me-1"></i>Xem trước giao diện trước khi Apply
+                </h6>
+                <span class="badge bg-dark text-white font-mono-num">LIVE PREVIEW</span>
+            </div>
+
+            <div class="mx-auto" style="max-width: 280px;">
+                <div class="studio-product-card">
+                    <div>
+                        <div class="product-card-img-link">
+                            <span class="studio-rank-tag">#@Model.ProductId</span>
+                            <span id="prevCatTag" class="studio-cat-tag">@(categories.FirstOrDefault(c => c.CategoryId == Model.CategoryId)?.Name ?? "Công nghệ")</span>
+                            <img id="prevImg"
+                                 src="@currentResolvedImg"
+                                 class="product-card-img" alt="@Model.Name">
+                        </div>
+
+                        <div id="prevName" class="product-card-name">
+                            @Model.Name
+                        </div>
+
+                        <div class="ai-explain-tag">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span id="prevDesc">@(string.IsNullOrEmpty(Model.Description) ? "Sản phẩm nổi bật được đánh giá cao" : Model.Description)</span>
+                        </div>
+                    </div>
+
+                    <div class="studio-card-footer">
+                        <div>
+                            <div id="prevPrice" class="product-card-price">@Model.Price.ToString("N0")₫</div>
+                            <div class="small" style="font-size:11.5px; color:#85837D;">
+                                <span style="color:#D97706; font-weight:700;">★ 4.9</span> • Kho: <span id="prevStock">@Model.Stock</span>
+                            </div>
+                        </div>
+                        <span class="studio-add-btn">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Mẫu</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="small text-muted text-center mt-3 mb-0">
+                Mọi chỉnh sửa bên trái được hiển thị tức thì tại khung xem trước này trước khi bạn bấm <strong>Apply &amp; Cập Nhật</strong>.
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const fallbackImg = '@currentResolvedImg';
+        function updateProductPreview() {
+            const name = document.getElementById('inpProdName').value.trim();
+            const price = parseFloat(document.getElementById('inpProdPrice').value) || 0;
+            const stock = document.getElementById('inpProdStock').value || '0';
+            const img = document.getElementById('inpProdImg').value.trim();
+            const desc = document.getElementById('inpProdDesc').value.trim();
+            const catSelect = document.getElementById('inpProdCat');
+            const catText = catSelect.options[catSelect.selectedIndex]?.text || 'Công nghệ';
+
+            document.getElementById('prevName').textContent = name || 'Tên thiết bị';
+            document.getElementById('prevPrice').textContent = price.toLocaleString('vi-VN') + '₫';
+            document.getElementById('prevStock').textContent = stock;
+            document.getElementById('prevCatTag').textContent = catText;
+            document.getElementById('prevDesc').textContent = desc || ('Gợi ý vì bạn vừa quan tâm ' + catText);
+
+            if (img.startsWith('http://') || img.startsWith('https://')) {
+                document.getElementById('prevImg').src = img;
+            } else {
+                document.getElementById('prevImg').src = fallbackImg;
+            }
+        }
+    </script>
+}
