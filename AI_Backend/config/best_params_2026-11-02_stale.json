@@ -1,0 +1,22 @@
+{
+  "algorithm": "KOA -> COA Hybrid Sequential Optimization",
+  "total_runtime_seconds": 31.82,
+  "best_fitness": 1.0883,
+  "best_parameters": {
+    "w_view": 1.26,
+    "w_cart": 5.0,
+    "w_purchase": 10.0,
+    "alpha": 0.1169,
+    "beta": 0.0096,
+    "gamma": 0.8735
+  },
+  "metrics": {
+    "rmse": 0.618,
+    "mae": 0.5935,
+    "precision": 0.176,
+    "recall": 0.1183,
+    "alpha": 0.1169,
+    "beta": 0.0096,
+    "gamma": 0.8735
+  }
+}

@@ -1,0 +1,8 @@
+flask
+flask-cors
+sqlalchemy
+pyodbc
+pandas
+numpy
+scikit-learn
+python-dotenv

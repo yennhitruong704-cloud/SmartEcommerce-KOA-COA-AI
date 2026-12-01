@@ -1,0 +1,272 @@
+{
+  "pipeline": "KOA -> COA Hybrid Sequential Optimization",
+  "updated_at": "2026-11-24T19:54:03.551090+07:00",
+  "total_runtime_seconds": 20.96,
+  "runtime_ms": 20961.2,
+  "avg_inference_latency_ms": 14.8,
+  "weights": {
+    "W1": 0.1666,
+    "W2": 0.3013,
+    "W3": 0.2465,
+    "W4": 0.2856
+  },
+  "behavior_weights": {
+    "w_view": 0.62,
+    "w_cart": 3.7241,
+    "w_purchase": 4.656,
+    "w_rating": 1.0
+  },
+  "metrics": {
+    "precision_at_10": 0.8553,
+    "recall_at_10": 0.4277,
+    "ndcg_at_10": 0.8819,
+    "map_at_10": 0.8272
+  },
+  "convergence_history": [
+    {
+      "iteration": 1,
+      "phase": "KOA",
+      "fitness": 0.8095
+    },
+    {
+      "iteration": 2,
+      "phase": "KOA",
+      "fitness": 0.8095
+    },
+    {
+      "iteration": 3,
+      "phase": "KOA",
+      "fitness": 0.8123
+    },
+    {
+      "iteration": 4,
+      "phase": "KOA",
+      "fitness": 0.8123
+    },
+    {
+      "iteration": 5,
+      "phase": "COA",
+      "fitness": 0.8123
+    },
+    {
+      "iteration": 6,
+      "phase": "COA",
+      "fitness": 0.8123
+    },
+    {
+      "iteration": 7,
+      "phase": "COA",
+      "fitness": 0.8148
+    },
+    {
+      "iteration": 8,
+      "phase": "COA",
+      "fitness": 0.8148
+    }
+  ],
+  "final_solution": {
+    "weights": {
+      "W1": 0.1666,
+      "W2": 0.3013,
+      "W3": 0.2465,
+      "W4": 0.2856
+    },
+    "behavior_weights": {
+      "w_view": 0.62,
+      "w_cart": 3.7241,
+      "w_purchase": 4.656,
+      "w_rating": 1.0
+    },
+    "best_parameters": {
+      "w_view": 0.62,
+      "w_cart": 3.7241,
+      "w_purchase": 4.656,
+      "alpha": 0.1666,
+      "beta": 0.5478,
+      "gamma": 0.2856,
+      "w_rating": 1.0
+    },
+    "best_fitness": 0.8148,
+    "metrics": {
+      "precision_at_10": 0.8553,
+      "recall_at_10": 0.4277,
+      "ndcg_at_10": 0.8819,
+      "map_at_10": 0.8272
+    },
+    "refinement_gain_percentage": 0.31
+  },
+  "stage_1_koa": {
+    "algorithm": "Kepler Optimization Algorithm (KOA)",
+    "iterations": 4,
+    "runtime_seconds": 7.55,
+    "best_fitness": 0.8123,
+    "best_parameters": {
+      "w_view": 2.9324,
+      "w_cart": 2.0844,
+      "w_purchase": 3.9833,
+      "w_rating": 1.0,
+      "alpha": 0.4567,
+      "beta": 0.4566,
+      "gamma": 0.0867
+    },
+    "metrics": {
+      "precision": 0.8511,
+      "recall": 0.4255,
+      "ndcg": 0.8787,
+      "map": 0.8267,
+      "hit_rate": 1.0,
+      "novelty": 6.6139,
+      "coverage": 0.85,
+      "alpha": 0.4567,
+      "beta": 0.4566,
+      "gamma": 0.0867,
+      "w_view": 2.9324,
+      "w_cart": 2.0844,
+      "w_purchase": 3.9833,
+      "n_users": 47.0
+    },
+    "raw_vector": [
+      2.1844194675754904,
+      1.5527125017757204,
+      2.9672569843648313,
+      0.6040681779243406,
+      0.6039984472851375,
+      0.11465449660245663
+    ],
+    "history": [
+      {
+        "iteration": 1,
+        "phase": "KOA",
+        "fitness": 0.8095,
+        "best_fitness": 0.8095,
+        "w_view": 2.9033,
+        "w_cart": 2.0056,
+        "w_purchase": 4.0911,
+        "alpha": 0.4345,
+        "beta": 0.4584,
+        "gamma": 0.1071
+      },
+      {
+        "iteration": 2,
+        "phase": "KOA",
+        "fitness": 0.8095,
+        "best_fitness": 0.8095,
+        "w_view": 2.9033,
+        "w_cart": 2.0056,
+        "w_purchase": 4.0911,
+        "alpha": 0.4345,
+        "beta": 0.4584,
+        "gamma": 0.1071
+      },
+      {
+        "iteration": 3,
+        "phase": "KOA",
+        "fitness": 0.8123,
+        "best_fitness": 0.8123,
+        "w_view": 2.9324,
+        "w_cart": 2.0844,
+        "w_purchase": 3.9833,
+        "alpha": 0.4567,
+        "beta": 0.4566,
+        "gamma": 0.0867
+      },
+      {
+        "iteration": 4,
+        "phase": "KOA",
+        "fitness": 0.8123,
+        "best_fitness": 0.8123,
+        "w_view": 2.9324,
+        "w_cart": 2.0844,
+        "w_purchase": 3.9833,
+        "alpha": 0.4567,
+        "beta": 0.4566,
+        "gamma": 0.0867
+      }
+    ]
+  },
+  "stage_2_coa": {
+    "algorithm": "Coati Optimization Algorithm (COA Refinement)",
+    "iterations": 4,
+    "runtime_seconds": 11.15,
+    "best_fitness": 0.8148,
+    "best_parameters": {
+      "w_view": 0.62,
+      "w_cart": 3.7241,
+      "w_purchase": 4.656,
+      "alpha": 0.1666,
+      "beta": 0.5478,
+      "gamma": 0.2856,
+      "w_rating": 1.0
+    },
+    "metrics": {
+      "precision": 0.8553,
+      "recall": 0.4277,
+      "ndcg": 0.8819,
+      "map": 0.8272,
+      "hit_rate": 1.0,
+      "novelty": 6.5737,
+      "coverage": 0.85,
+      "alpha": 0.1666,
+      "beta": 0.5478,
+      "gamma": 0.2856,
+      "w_view": 0.62,
+      "w_cart": 3.7241,
+      "w_purchase": 4.656,
+      "n_users": 47.0
+    },
+    "history": [
+      {
+        "iteration": 1,
+        "best_fitness": 0.8123,
+        "w_view": 2.9324,
+        "w_cart": 2.0844,
+        "w_purchase": 3.9833,
+        "alpha": 0.4567,
+        "beta": 0.4566,
+        "gamma": 0.0867,
+        "precision": 0.8511,
+        "ndcg": 0.8787,
+        "map": 0.8267
+      },
+      {
+        "iteration": 2,
+        "best_fitness": 0.8123,
+        "w_view": 2.9324,
+        "w_cart": 2.0844,
+        "w_purchase": 3.9833,
+        "alpha": 0.4567,
+        "beta": 0.4566,
+        "gamma": 0.0867,
+        "precision": 0.8511,
+        "ndcg": 0.8787,
+        "map": 0.8267
+      },
+      {
+        "iteration": 3,
+        "best_fitness": 0.8148,
+        "w_view": 0.62,
+        "w_cart": 3.7241,
+        "w_purchase": 4.656,
+        "alpha": 0.1666,
+        "beta": 0.5478,
+        "gamma": 0.2856,
+        "precision": 0.8553,
+        "ndcg": 0.8819,
+        "map": 0.8272
+      },
+      {
+        "iteration": 4,
+        "best_fitness": 0.8148,
+        "w_view": 0.62,
+        "w_cart": 3.7241,
+        "w_purchase": 4.656,
+        "alpha": 0.1666,
+        "beta": 0.5478,
+        "gamma": 0.2856,
+        "precision": 0.8553,
+        "ndcg": 0.8819,
+        "map": 0.8272
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "algorithm": "KOA -> COA Hybrid Sequential Optimization",
+  "updated_at": "2026-11-24T19:54:03.551090+07:00",
+  "total_runtime_seconds": 20.96,
+  "runtime_ms": 20961.2,
+  "avg_inference_latency_ms": 14.8,
+  "weights": {
+    "W1": 0.1666,
+    "W2": 0.3013,
+    "W3": 0.2465,
+    "W4": 0.2856
+  },
+  "behavior_weights": {
+    "w_view": 0.62,
+    "w_cart": 3.7241,
+    "w_purchase": 4.656,
+    "w_rating": 1.0
+  },
+  "best_parameters": {
+    "w_view": 0.62,
+    "w_cart": 3.7241,
+    "w_purchase": 4.656,
+    "alpha": 0.1666,
+    "beta": 0.5478,
+    "gamma": 0.2856,
+    "w_rating": 1.0
+  },
+  "best_fitness": 0.8148,
+  "metrics": {
+    "precision_at_10": 0.8553,
+    "recall_at_10": 0.4277,
+    "ndcg_at_10": 0.8819,
+    "map_at_10": 0.8272
+  },
+  "convergence_history": [
+    {
+      "iteration": 1,
+      "phase": "KOA",
+      "fitness": 0.8095
+    },
+    {
+      "iteration": 2,
+      "phase": "KOA",
+      "fitness": 0.8095
+    },
+    {
+      "iteration": 3,
+      "phase": "KOA",
+      "fitness": 0.8123
+    },
+    {
+      "iteration": 4,
+      "phase": "KOA",
+      "fitness": 0.8123
+    },
+    {
+      "iteration": 5,
+      "phase": "COA",
+      "fitness": 0.8123
+    },
+    {
+      "iteration": 6,
+      "phase": "COA",
+      "fitness": 0.8123
+    },
+    {
+      "iteration": 7,
+      "phase": "COA",
+      "fitness": 0.8148
+    },
+    {
+      "iteration": 8,
+      "phase": "COA",
+      "fitness": 0.8148
+    }
+  ]
+}

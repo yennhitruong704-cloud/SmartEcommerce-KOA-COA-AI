@@ -1,0 +1,214 @@
+{
+  "lock_version": 1,
+  "status": "LOCKED",
+  "locked_at": "2026-11-03T17:49:57+07:00",
+  "algorithm": "COA",
+  "algorithm_note": "Simplified COA variant implemented in optimization/coa.py; this is not a claim of canonical COA implementation.",
+  "source": {
+    "fair_comparison": "results\\fair_comparison_2026-11-03.json",
+    "fair_comparison_sha256": "11539e6e71eff880f83b7a1267e356ecd0e9a0486ee44e7c35961c3790352dd3",
+    "stability": "results\\stability_10seeds_2026-11-03.json",
+    "stability_sha256": "04f596a6f7b51a41556b3e012fc110560cfd4e6492b661bd5c156f51286cd5d4",
+    "selection_rule": "Median Validation fitness among 15 combined seeds (5 original + 10 new); not mean parameter averaging.",
+    "n_seeds": 15,
+    "median_seed": 99,
+    "median_rank_1_based": 8,
+    "median_fitness": 0.8521,
+    "seed_99_validation_fitness": 0.8521,
+    "seed_99_validation_metrics": {
+      "precision": 0.8979,
+      "recall": 0.4489,
+      "ndcg": 0.9148,
+      "map": 0.8724,
+      "hit_rate": 1.0,
+      "novelty": 6.7158,
+      "coverage": 0.9,
+      "alpha": 0.2998,
+      "beta": 0.6599,
+      "gamma": 0.0402,
+      "w_view": 0.7354,
+      "w_cart": 3.895,
+      "w_purchase": 4.3696,
+      "n_users": 47.0
+    },
+    "seed_99_runtime_seconds": 46.98,
+    "seed_99_evaluations": 200,
+    "sorted_validation_fitness": [
+      {
+        "seed": 77,
+        "fitness": 0.8451
+      },
+      {
+        "seed": 55,
+        "fitness": 0.8475
+      },
+      {
+        "seed": 222,
+        "fitness": 0.8487
+      },
+      {
+        "seed": 111,
+        "fitness": 0.8501
+      },
+      {
+        "seed": 7,
+        "fitness": 0.8502
+      },
+      {
+        "seed": 33,
+        "fitness": 0.8506
+      },
+      {
+        "seed": 66,
+        "fitness": 0.8506
+      },
+      {
+        "seed": 99,
+        "fitness": 0.8521
+      },
+      {
+        "seed": 2026,
+        "fitness": 0.8531
+      },
+      {
+        "seed": 11,
+        "fitness": 0.8533
+      },
+      {
+        "seed": 42,
+        "fitness": 0.8533
+      },
+      {
+        "seed": 123,
+        "fitness": 0.8537
+      },
+      {
+        "seed": 22,
+        "fitness": 0.8553
+      },
+      {
+        "seed": 44,
+        "fitness": 0.8574
+      },
+      {
+        "seed": 88,
+        "fitness": 0.8646
+      }
+    ]
+  },
+  "coa": {
+    "num_agents": 8,
+    "iterations": 12,
+    "objective_evaluations": 200,
+    "random_state": 99
+  },
+  "best_parameters": {
+    "w_view": 0.7354,
+    "w_cart": 3.895,
+    "w_purchase": 4.3696,
+    "alpha": 0.2998,
+    "beta": 0.6599,
+    "gamma": 0.0402
+  },
+  "evaluation_vector": [
+    0.7354,
+    3.895,
+    4.3696,
+    0.2998,
+    0.6599,
+    0.0402
+  ],
+  "evaluation_vector_order": [
+    "w_view",
+    "w_cart",
+    "w_purchase",
+    "alpha",
+    "beta",
+    "gamma"
+  ],
+  "reproduced_on_validation": {
+    "fitness": 0.8521250998348604,
+    "metrics": {
+      "precision": 0.8979,
+      "recall": 0.4489,
+      "ndcg": 0.9148,
+      "map": 0.8724,
+      "hit_rate": 1.0,
+      "novelty": 6.7158,
+      "coverage": 0.9,
+      "alpha": 0.2998,
+      "beta": 0.66,
+      "gamma": 0.0402,
+      "w_view": 0.7354,
+      "w_cart": 3.895,
+      "w_purchase": 4.3696,
+      "n_users": 47.0
+    },
+    "absolute_fitness_difference": 2.5099834860431436e-05
+  },
+  "data_protocol": {
+    "db_name": "SmartEcommerceDb_Snapshot_20261103",
+    "event_cap_per_user_product_type": 3,
+    "k": 5,
+    "fitness": "0.4*NDCG@5 + 0.3*MAP@5 + 0.2*Precision@5 + 0.1*Recall@5",
+    "cf_top_k_users": 5,
+    "old_split": "Old Train / Old Validation / Old Test (P1/P2)",
+    "final_split": "final_train = old_train - holdout; final_fit = final_train + old_validation; final_test = holdout",
+    "candidate_filtering": "For each user, exclude products seen in final_fit and products in that user's old_test set. Never use final_test labels to build candidates.",
+    "holdout_plan": {
+      "source": "old_train",
+      "n_users": 47,
+      "n_products_per_user": 10,
+      "n_actual_items": 470,
+      "seed": 20261103
+    }
+  },
+  "snapshot": {
+    "snapshot_name": "SmartEcommerceDb_Snapshot_20261103",
+    "snapshot_date": "2026-11-03",
+    "snapshot_manifest_path": "E:\\Ứng dụng kết hợp Kepler và Coati\\Database\\Backup\\SmartEcommerceDb_20261103_snapshot_manifest.json",
+    "snapshot_manifest_sha256": "6c6ed960c247e3b878efb713828ebcb36e2f1886dee6aaf88dc09e9e1679cb63",
+    "backup_path": "E:\\Ứng dụng kết hợp Kepler và Coati\\Database\\Backup\\SmartEcommerceDb_20261103_snapshot.bak",
+    "backup_file_size_bytes": 1671168,
+    "backup_sha256": "8b73f3abaf86d7f4fdf85e8cedc1a866583e3b49cb2fe6d60b77aa4461ccac8c",
+    "restored_read_only": true,
+    "restored_state": "ONLINE",
+    "database_name": "SmartEcommerceDb_Snapshot_20261103",
+    "database_is_read_only_raw": "1",
+    "server_version": "Microsoft SQL Server 2022 (RTM) - 16.0.1000.6 (X64) \n\tOct  8 2022 05:58:25 \n\tCopyright (C) 2022 Microsoft Corporation\n\tDeveloper Edition (64-bit) on Windows 10 Home Single Language 10.0 <X64> (Build 26200: )\n"
+  },
+  "snapshot_checks": {
+    "database_name_is_snapshot": true,
+    "database_is_read_only": true
+  },
+  "libraries": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.1",
+    "scikit_learn": "1.4.1.post1",
+    "scipy": "1.17.1",
+    "sqlalchemy": "2.0.28"
+  },
+  "code_sha256": {
+    "optimization/fitness.py": "4d7e8aeca07726ab62c3f2564e67b8af184f98b8502c4ba487d3007b4bbca91d",
+    "optimization/coa.py": "b75fcf658b2d9ebd2f6f788c6e31ae48ae4bbbe935085e70dc5c7fd1be022e75",
+    "optimization/metrics.py": "5f7813836dcd2aca456b1916328cf035483e1b5e2a4bb96bcb920f670960cddc",
+    "data_loader.py": "d0e929ef1f529a305b1344979b12b91fd3c364c1d854834e279ef738f1652034",
+    "database.py": "fe616a794c47ddecb07954e7e14a513ef1f21c66846b6c3c2f5a31d139451360",
+    "config.py": "2ecc9ef0656b34deb136016fb7fda952366658590f53d801a0d98371c03df704"
+  },
+  "backup": {
+    "original_best_params": "config\\best_params.json",
+    "original_sha256": "fd9823381bee90edd5333581a68fdac356f69229e38128a58f1a7e361cbe15ba",
+    "backup_path": "backup_final_holdout_20261103\\best_params_before_lock.json",
+    "backup_sha256": "fd9823381bee90edd5333581a68fdac356f69229e38128a58f1a7e361cbe15ba"
+  },
+  "final_test_used_for_selection": false,
+  "notes": [
+    "config/best_params.json is not overwritten.",
+    "Seed 99 is the median Validation seed, not a holdout seed.",
+    "No Test or holdout result was used to choose this configuration.",
+    "The final model must be retrained from scratch on final_fit."
+  ]
+}
