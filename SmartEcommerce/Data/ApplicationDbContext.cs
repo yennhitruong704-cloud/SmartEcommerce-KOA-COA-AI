@@ -160,7 +160,7 @@ namespace SmartEcommerce.Data
             // =========================================================================
             modelBuilder.Entity<OrderDetail>()
                 .Property(od => od.Subtotal)
-                .HasComputedColumnSql("[Quantity] * [UnitPrice]", stored: true);
+                .HasComputedColumnSql("Quantity * UnitPrice", stored: true);
         }
     }
 }

@@ -22,6 +22,9 @@ appsettings.Development.json
 cloudflared.exe
 devtunnel.exe
 .devtunnel_id.txt
+*.db
+*.db-shm
+*.db-wal
 Publish_MonsterASP/
 SmartEcommerce_MonsterASP_Deploy.zip
 MonsterASP_FullDatabase.sql
