@@ -10,10 +10,10 @@ Hệ thống gồm 2 phần chính:
 
 ## 2. Đường dẫn chạy Online và Tài khoản thử nghiệm
 
-- **Website**: https://mdqgmbrx-5001.asse.devtunnels.ms
-- **Trang quản trị AI**: https://mdqgmbrx-5001.asse.devtunnels.ms/AdminAi
+- **Website**: https://smartecommerce-koa-coa-ai.onrender.com
+- **Trang quản trị AI**: https://smartecommerce-koa-coa-ai.onrender.com/AdminAi
 
-*(Khi mở link devtunnels lần đầu, chọn nút Continue để vào trang web).*
+*(Hệ thống triển khai bằng gói Free của Render nên lần đầu mở sau khi nghỉ khoảng 15 phút có thể chờ 20-30 giây để server khởi động lại).*
 
 ### Tài khoản đăng nhập thử nghiệm
 
