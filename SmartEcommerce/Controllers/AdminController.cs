@@ -18,10 +18,10 @@ namespace SmartEcommerce.Controllers
         private readonly HttpClient _httpClient;
         private readonly string _aiBaseUrl;
 
-        public AdminController(ApplicationDbContext context, HttpClient httpClient, IConfiguration configuration)
+        public AdminController(ApplicationDbContext context, IConfiguration configuration)
         {
             _context = context;
-            _httpClient = httpClient;
+            _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
             _aiBaseUrl = configuration["AiBackend:BaseUrl"] ?? "http://localhost:5000";
         }
 
@@ -29,20 +29,24 @@ namespace SmartEcommerce.Controllers
         {
             ViewBag.TotalUsers = await _context.Users.CountAsync();
             ViewBag.TotalProducts = await _context.Products.CountAsync();
-            ViewBag.TotalOrders = await _context.Orders.CountAsync();
 
-            var validOrdersQuery = _context.Orders.Where(o => o.Status != "Cancelled" && o.Status != "Returned");
-            decimal totalRevenue = await validOrdersQuery.SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
-            decimal completedRevenue = await _context.Orders.Where(o => o.Status == "Completed").SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
-            int validOrdersCount = await validOrdersQuery.CountAsync();
+            var orderSummaries = await _context.Orders
+                .Select(o => new { o.Status, o.TotalAmount })
+                .ToListAsync();
 
+            var validOrders = orderSummaries.Where(o => o.Status != "Cancelled" && o.Status != "Returned").ToList();
+            decimal totalRevenue = validOrders.Sum(o => o.TotalAmount);
+            decimal completedRevenue = orderSummaries.Where(o => o.Status == "Completed").Sum(o => o.TotalAmount);
+            int validOrdersCount = validOrders.Count;
+
+            ViewBag.TotalOrders = orderSummaries.Count;
             ViewBag.TotalRevenue = totalRevenue;
             ViewBag.CompletedRevenue = completedRevenue;
             ViewBag.AvgOrderValue = validOrdersCount > 0 ? (totalRevenue / validOrdersCount) : 0m;
-            ViewBag.CompletedOrdersCount = await _context.Orders.CountAsync(o => o.Status == "Completed");
-            ViewBag.ShippingOrdersCount = await _context.Orders.CountAsync(o => o.Status == "Shipping" || o.Status == "Confirmed");
-            ViewBag.CancelledOrdersCount = await _context.Orders.CountAsync(o => o.Status == "Cancelled");
-            ViewBag.ReturnedOrdersCount = await _context.Orders.CountAsync(o => o.Status == "Returned");
+            ViewBag.CompletedOrdersCount = orderSummaries.Count(o => o.Status == "Completed");
+            ViewBag.ShippingOrdersCount = orderSummaries.Count(o => o.Status == "Shipping" || o.Status == "Confirmed");
+            ViewBag.CancelledOrdersCount = orderSummaries.Count(o => o.Status == "Cancelled");
+            ViewBag.ReturnedOrdersCount = orderSummaries.Count(o => o.Status == "Returned");
             ViewBag.TotalInteractions = await _context.UserInteractions.CountAsync();
 
             var recentOrders = await _context.Orders

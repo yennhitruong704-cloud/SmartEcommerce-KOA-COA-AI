@@ -66,22 +66,25 @@ namespace SmartEcommerce.Controllers
                 ViewBag.Keyword = keyword;
             }
 
+            var allMatching = await query
+                .OrderByDescending(p => p.CreatedAt)
+                .ToListAsync();
+
             if (minPrice.HasValue)
             {
-                query = query.Where(p => p.Price >= minPrice.Value);
+                allMatching = allMatching.Where(p => p.Price >= minPrice.Value).ToList();
             }
 
             if (maxPrice.HasValue)
             {
-                query = query.Where(p => p.Price <= maxPrice.Value);
+                allMatching = allMatching.Where(p => p.Price <= maxPrice.Value).ToList();
             }
 
-            int totalItems = await query.CountAsync();
-            var products = await query
-                .OrderByDescending(p => p.CreatedAt)
+            int totalItems = allMatching.Count;
+            var products = allMatching
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToListAsync();
+                .ToList();
 
             ViewBag.Categories = await _context.Categories.Where(c => c.IsActive).ToListAsync();
             ViewBag.CurrentPage = page;
