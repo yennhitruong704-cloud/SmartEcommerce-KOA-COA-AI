@@ -19,29 +19,12 @@
 
                 <div class="mb-3">
                     <label class="form-label fw-semibold small text-secondary">Tên đăng nhập</label>
-                    <input type="text" id="loginUsername" name="username" class="form-control rounded-3 py-2" placeholder="Nhập customer1 hoặc admin1..." required />
+                    <input type="text" id="loginUsername" name="username" class="form-control rounded-3 py-2" placeholder="Nhập tên đăng nhập..." required />
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-4">
                     <label class="form-label fw-semibold small text-secondary">Mật khẩu</label>
                     <input type="password" id="loginPassword" name="password" class="form-control rounded-3 py-2" placeholder="Nhập mật khẩu..." required />
-
-                    <div class="p-3 rounded-3 mt-3" style="background-color:#F0FDF4; border:1px solid #BBF7D0; font-size: 0.82rem;">
-                        <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold">
-                            <i class="fa-solid fa-key"></i>
-                            <span>Tài khoản dùng thử:</span>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button type="button" onclick="quickFillAndSubmit('customer1', 'Password123@@')"
-                                    class="btn btn-sm border bg-white text-primary fw-bold flex-fill py-1.5 rounded-2">
-                                <i class="fa-solid fa-user me-1"></i>Khách hàng (customer1)
-                            </button>
-                            <button type="button" onclick="quickFillAndSubmit('admin1', 'Password123@@')"
-                                    class="btn btn-sm border bg-white text-danger fw-bold flex-fill py-1.5 rounded-2">
-                                <i class="fa-solid fa-user-shield me-1"></i>Quản trị (admin1)
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-bold mb-3">
@@ -58,13 +41,3 @@
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        function quickFillAndSubmit(user, pass) {
-            document.getElementById('loginUsername').value = user;
-            document.getElementById('loginPassword').value = pass;
-            document.getElementById('loginForm').submit();
-        }
-    </script>
-}
