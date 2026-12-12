@@ -16,8 +16,10 @@ namespace SmartEcommerce.Helpers
 
             // 1. Check if valid external HTTP/HTTPS URL that is not a broken/wrong stock link
             if ((img.StartsWith("http://") || img.StartsWith("https://"))
-                && !img.Contains("photo-1586105251261-72a756497a11") // wrong bedroom image
-                && !img.Contains("photo-1616440342232-157d2a58d605") // broken 404 link
+                && !img.Contains("photo-1586105251261-72a756497a11")
+                && !img.Contains("photo-1616440342232-157d2a58d605")
+                && !img.Contains("photo-1695048133142-1a20484d2569")
+                && !img.Contains("photo-1586816879360-004f5b0c51e3")
                 && !img.Contains("photo-1526738549149-8e07eca6c147"))
             {
                 return img;
@@ -47,9 +49,9 @@ namespace SmartEcommerce.Helpers
 
             // --- ĐIỆN THOẠI (Category 1) ---
             if (n.Contains("iphone 15 pro max"))
-                return "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600&auto=format&fit=crop&q=80";
-            if (n.Contains("iphone 15") || n.Contains("iphone 14"))
                 return "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600&auto=format&fit=crop&q=80";
+            if (n.Contains("iphone 15") || n.Contains("iphone 14"))
+                return "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80";
             if (n.Contains("s24 ultra"))
                 return "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600&auto=format&fit=crop&q=80";
             if (n.Contains("s24 plus") || n.Contains("galaxy s24"))
@@ -117,7 +119,7 @@ namespace SmartEcommerce.Helpers
             if (n.Contains("g502") || n.Contains("basilisk") || n.Contains("dark core"))
                 return "https://images.unsplash.com/photo-1563297007-0686b7003af7?w=600&auto=format&fit=crop&q=80";
             if (n.Contains("magic mouse"))
-                return "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=600&auto=format&fit=crop&q=80";
+                return "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600&auto=format&fit=crop&q=80";
 
             // --- MÀN HÌNH (Category 7) ---
             if (n.Contains("ultrasharp") || n.Contains("viewfinity"))
