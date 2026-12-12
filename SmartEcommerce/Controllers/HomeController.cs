@@ -155,36 +155,61 @@ namespace SmartEcommerce.Controllers
                 }
             }
 
-            // 2. Bổ sung ưu tiên theo danh mục vừa xem (cả Guest lẫn Logged-in User, chỉ lấy sản phẩm p.Stock > 0)
-            if (recentCategoryId.HasValue && recentCategoryId.Value > 0)
+            // 2. Bổ sung gợi ý đa dạng cho Guest (chưa đăng nhập) hoặc fallback:
+            //    1 sản phẩm cùng danh mục vừa xem + 2 sản phẩm thường mua kèm (danh mục bổ trợ) + 1 sản phẩm nổi bật
+            if (recentCategoryId.HasValue && recentCategoryId.Value > 0 && recommendedViewModels.Count < 4)
             {
-                bool hasRecentCategoryInList = recommendedViewModels.Any(vm => vm.Product.CategoryId == recentCategoryId.Value);
-                if (!hasRecentCategoryInList)
+                var usedIds = recommendedViewModels.Select(vm => vm.Product.ProductId).ToHashSet();
+                if (recentProductId.HasValue) usedIds.Add(recentProductId.Value);
+
+                var recentCatObj = categories.FirstOrDefault(c => c.CategoryId == recentCategoryId.Value);
+                string recentCatName = recentCatObj?.Name ?? "thiết bị này";
+
+                // A. 1 sản phẩm cùng danh mục vừa xem (nếu chưa có)
+                if (!recommendedViewModels.Any(vm => vm.Product.CategoryId == recentCategoryId.Value))
                 {
-                    var recentCatProducts = allActiveProducts
-                        .Where(p => p.CategoryId == recentCategoryId.Value
-                                 && (!recentProductId.HasValue || p.ProductId != recentProductId.Value))
-                        .OrderBy(p => p.ProductId)
-                        .Take(4)
-                        .ToList();
+                    var sameCatProd = allActiveProducts
+                        .Where(p => p.CategoryId == recentCategoryId.Value && !usedIds.Contains(p.ProductId))
+                        .OrderByDescending(p => p.Stock)
+                        .FirstOrDefault();
 
-                    if (recentCatProducts.Any())
+                    if (sameCatProd != null)
                     {
-                        var recentVms = recentCatProducts.Select(p => new RecommendedProductViewModel
+                        recommendedViewModels.Add(new RecommendedProductViewModel
                         {
-                            Product = p,
-                            RecommendReason = $"Gợi ý vì bạn vừa quan tâm {p.Category?.Name ?? "phụ kiện cùng loại"}"
-                        }).ToList();
+                            Product = sameCatProd,
+                            RecommendReason = $"Gợi ý vì bạn vừa quan tâm {recentCatName}"
+                        });
+                        usedIds.Add(sameCatProd.ProductId);
+                    }
+                }
 
-                        foreach (var existing in recommendedViewModels)
+                // B. 2 sản phẩm mua kèm / tương thích thuộc danh mục bổ trợ khác nhau
+                if (RecommendationService.ComplementaryCategories.TryGetValue(recentCategoryId.Value, out var compCatIds))
+                {
+                    foreach (var compCatId in compCatIds)
+                    {
+                        if (recommendedViewModels.Count >= 4) break;
+                        if (recommendedViewModels.Any(vm => vm.Product.CategoryId == compCatId)) continue;
+
+                        var compProd = allActiveProducts
+                            .Where(p => p.CategoryId == compCatId && !usedIds.Contains(p.ProductId))
+                            .OrderByDescending(p => p.Stock)
+                            .FirstOrDefault();
+
+                        if (compProd != null)
                         {
-                            if (recentVms.Count >= 4) break;
-                            if (!recentVms.Any(x => x.Product.ProductId == existing.Product.ProductId))
+                            string compReason = recommendedViewModels.Count == 1
+                                ? $"Thường được mua kèm với {recentCatName}"
+                                : $"Thiết bị liên quan & tương thích {recentCatName}";
+
+                            recommendedViewModels.Add(new RecommendedProductViewModel
                             {
-                                recentVms.Add(existing);
-                            }
+                                Product = compProd,
+                                RecommendReason = compReason
+                            });
+                            usedIds.Add(compProd.ProductId);
                         }
-                        recommendedViewModels = recentVms.Take(4).ToList();
                     }
                 }
             }

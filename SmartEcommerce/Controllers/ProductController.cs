@@ -158,12 +158,48 @@ namespace SmartEcommerce.Controllers
                     }
                 }
 
-                var relatedProducts = await _context.Products
+                // Kết hợp 2 sản phẩm cùng danh mục + 2 sản phẩm thường mua kèm (khác danh mục)
+                var sameCatRelated = await _context.Products
                     .Include(p => p.Category)
                     .Include(p => p.Ratings)
-                    .Where(p => p.CategoryId == product.CategoryId && p.ProductId != product.ProductId && p.IsActive)
-                    .Take(4)
+                    .Where(p => p.CategoryId == product.CategoryId && p.ProductId != product.ProductId && p.IsActive && p.Stock > 0)
+                    .Take(2)
                     .ToListAsync();
+
+                var relatedProducts = new System.Collections.Generic.List<Product>(sameCatRelated);
+                var pickedRelatedIds = relatedProducts.Select(p => p.ProductId).ToHashSet();
+                pickedRelatedIds.Add(product.ProductId);
+
+                if (RecommendationService.ComplementaryCategories.TryGetValue(product.CategoryId, out var compCats))
+                {
+                    var compProducts = await _context.Products
+                        .Include(p => p.Category)
+                        .Include(p => p.Ratings)
+                        .Where(p => compCats.Contains(p.CategoryId) && p.IsActive && p.Stock > 0 && !pickedRelatedIds.Contains(p.ProductId))
+                        .ToListAsync();
+
+                    foreach (var ccId in compCats)
+                    {
+                        if (relatedProducts.Count >= 4) break;
+                        var match = compProducts.FirstOrDefault(p => p.CategoryId == ccId && !pickedRelatedIds.Contains(p.ProductId));
+                        if (match != null)
+                        {
+                            relatedProducts.Add(match);
+                            pickedRelatedIds.Add(match.ProductId);
+                        }
+                    }
+                }
+
+                if (relatedProducts.Count < 4)
+                {
+                    var extraSameCat = await _context.Products
+                        .Include(p => p.Category)
+                        .Include(p => p.Ratings)
+                        .Where(p => p.IsActive && p.Stock > 0 && !pickedRelatedIds.Contains(p.ProductId))
+                        .Take(4 - relatedProducts.Count)
+                        .ToListAsync();
+                    relatedProducts.AddRange(extraSameCat);
+                }
 
                 ViewBag.RelatedProducts = relatedProducts;
 

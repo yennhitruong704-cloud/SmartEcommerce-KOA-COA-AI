@@ -420,6 +420,7 @@ class HybridRecommender:
 
             results.append({
                 "productId": pid,
+                "categoryId": int(meta["categoryId"]),
                 "reason": reason_text,
                 "dominantComponent": dominant_comp,
                 "productName": meta["productName"],
@@ -433,8 +434,112 @@ class HybridRecommender:
                 "popularityScoreNorm": float(round(s_pop, 4))
             })
 
+        # Multi-Strategy Diversity Re-ranking:
+        # Slot 1: Same-category Content-Based alternative
+        # Slot 2: Frequently Bought Together / Complementary ecosystem category
+        # Slot 3: User-KNN Collaborative Filtering (cross-category)
+        # Slot 4+: 2nd Complementary / Diverse high-scoring Hybrid item
+        complementary_map = {
+            1: [10, 4, 3],
+            2: [6, 5, 8, 7],
+            3: [4, 10, 5],
+            4: [10, 1, 3],
+            5: [6, 7, 8, 2],
+            6: [5, 8, 7, 2],
+            7: [8, 5, 6, 2],
+            8: [2, 7, 6, 5],
+            9: [2, 8, 1],
+            10: [1, 4, 3],
+        }
+
         results.sort(key=lambda x: x["hybridScore"], reverse=True)
-        top_results = results[:top_n]
+        top_results = []
+        picked_ids = set()
+        picked_cats = set()
+
+        latest_cat_name = None
+        if latest_category_id is not None:
+            for m in all_product_dict.values():
+                if m["categoryId"] == latest_category_id:
+                    latest_cat_name = m["categoryName"]
+                    break
+        clean_latest_cat = latest_cat_name or "sản phẩm này"
+        comp_cats = complementary_map.get(latest_category_id, []) if latest_category_id is not None else []
+
+        # Slot 1: Best same-category item
+        if latest_category_id is not None and len(top_results) < top_n:
+            same_cat_pool = [r for r in results if r["categoryId"] == latest_category_id]
+            if same_cat_pool:
+                pick = dict(same_cat_pool[0])
+                pick["reason"] = f"Gợi ý vì bạn vừa quan tâm {clean_latest_cat}"
+                pick["dominantComponent"] = "ContentBased_ItemKNN"
+                top_results.append(pick)
+                picked_ids.add(pick["productId"])
+                picked_cats.add(pick["categoryId"])
+
+        # Slot 2: Best complementary / bought-together item (different category)
+        if comp_cats and len(top_results) < top_n:
+            comp_pool = [
+                r for r in results
+                if r["productId"] not in picked_ids and r["categoryId"] in comp_cats
+            ]
+            comp_pool.sort(
+                key=lambda x: (comp_cats.index(x["categoryId"]), -x["hybridScore"])
+            )
+            if comp_pool:
+                pick = dict(comp_pool[0])
+                pick["reason"] = f"Thường được mua kèm với {clean_latest_cat}"
+                pick["dominantComponent"] = "CoPurchase_Complementary"
+                top_results.append(pick)
+                picked_ids.add(pick["productId"])
+                picked_cats.add(pick["categoryId"])
+
+        # Slot 3: Best User-KNN Collaborative Filtering pick from a new category
+        if len(top_results) < top_n:
+            cf_pool = [
+                r for r in results
+                if r["productId"] not in picked_ids and r["categoryId"] not in picked_cats
+            ]
+            cf_pool.sort(key=lambda x: (-x["cfScoreNorm"], -x["hybridScore"]))
+            if cf_pool:
+                pick = dict(cf_pool[0])
+                pick["reason"] = "Nhiều khách hàng có gu giống bạn đã chọn"
+                pick["dominantComponent"] = "UserKNN_CF"
+                top_results.append(pick)
+                picked_ids.add(pick["productId"])
+                picked_cats.add(pick["categoryId"])
+
+        # Slot 4+: 2nd complementary or diverse top hybrid item
+        while len(top_results) < top_n:
+            comp_remaining = [
+                r for r in results
+                if r["productId"] not in picked_ids
+                and r["categoryId"] not in picked_cats
+                and r["categoryId"] in comp_cats
+            ]
+            if comp_remaining:
+                pick = dict(comp_remaining[0])
+                pick["reason"] = f"Phụ kiện & thiết bị liên quan {clean_latest_cat}"
+                pick["dominantComponent"] = "Ecosystem_CrossCategory"
+                top_results.append(pick)
+                picked_ids.add(pick["productId"])
+                picked_cats.add(pick["categoryId"])
+                continue
+
+            diverse_remaining = [
+                r for r in results
+                if r["productId"] not in picked_ids and r["categoryId"] not in picked_cats
+            ]
+            if not diverse_remaining:
+                diverse_remaining = [r for r in results if r["productId"] not in picked_ids]
+            if not diverse_remaining:
+                break
+
+            pick = dict(diverse_remaining[0])
+            top_results.append(pick)
+            picked_ids.add(pick["productId"])
+            picked_cats.add(pick["categoryId"])
+
         elapsed_ms = float(round((time.perf_counter() - start_t) * 1000.0, 2))
 
         return {

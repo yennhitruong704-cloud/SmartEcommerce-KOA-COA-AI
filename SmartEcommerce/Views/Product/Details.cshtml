@@ -371,9 +371,9 @@
     <div class="d-flex align-items-center justify-content-between mb-3">
         <div>
             <h3 class="font-display fw-bold m-0" style="font-size: 20px;">
-                Sản phẩm tương tự / Gợi ý cùng gu AI
+                Sản phẩm tương tự &amp; Thường được mua kèm
             </h3>
-            <span class="small text-muted">Các thiết bị cùng phân khúc @(Model.Category?.Name ?? "công nghệ") được KOA • COA đề xuất</span>
+            <span class="small text-muted">Kết hợp gợi ý thiết bị cùng phân khúc và phụ kiện liên quan tới @(Model.Category?.Name ?? "sản phẩm này")</span>
         </div>
         <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@Model.CategoryId" class="studio-auth-outline">
             <span>Xem thêm</span>
@@ -420,6 +420,11 @@
                            class="product-card-name" title="@p.Name">
                             @p.Name
                         </a>
+
+                        <div class="ai-explain-tag">
+                            <i class="fa-solid @(p.CategoryId == Model.CategoryId ? "fa-layer-group" : "fa-basket-shopping")"></i>
+                            <span>@(p.CategoryId == Model.CategoryId ? $"Sản phẩm tương tự {categoryName}" : $"Thường mua kèm với {categoryName}")</span>
+                        </div>
 
                         <div class="techmart-price-row">
                             <span class="product-card-price">@p.Price.ToString("N0")₫</span>
